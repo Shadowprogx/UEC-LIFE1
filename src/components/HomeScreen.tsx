@@ -44,6 +44,7 @@ const loadScheduleView = () => import('./ScheduleView');
 const loadLecturesView = () => import('./academics/LecturesView');
 const loadAssignmentsView = () => import('./academics/AssignmentsView');
 const loadPadelBookingView = () => import('./campus/PadelBookingView');
+const loadCafeteriaView = () => import('./campus/CafeteriaView');
 const loadCampusLifeView = () => import('./campus/CampusLifeView');
 const loadGpaCalculatorView = () => import('./GpaCalculatorView');
 const loadQrScannerView = () => import('./campus/QrScannerView');
@@ -63,6 +64,9 @@ const AssignmentsView = lazyWithRetry(() =>
 );
 const PadelBookingView = lazyWithRetry(() =>
   loadPadelBookingView().then((m) => ({ default: m.PadelBookingView }))
+);
+const CafeteriaView = lazyWithRetry(() =>
+  loadCafeteriaView().then((m) => ({ default: m.CafeteriaView }))
 );
 const CampusLifeView = lazyWithRetry(() =>
   loadCampusLifeView().then((m) => ({ default: m.CampusLifeView }))
@@ -437,6 +441,17 @@ export function HomeScreen({
               activeBookingKey={activePadelKey}
               onChangeReservations={setPadelReservations}
               onChangeActiveBookingKey={setActivePadelKey}
+              onBack={goHome}
+            />
+          </div>
+        )}
+
+        {activeView === 'cafeteria' && (
+          <div className="uec-page-forward w-full">
+            <CafeteriaView
+              studentId={studentId}
+              studentName={profile.name}
+              studentGroup={profile.group}
               onBack={goHome}
             />
           </div>

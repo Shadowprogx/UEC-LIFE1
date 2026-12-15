@@ -8,7 +8,7 @@ import {
   Clock,
   GraduationCap,
   MapPin,
-  Users,
+  UtensilsCrossed,
 } from 'lucide-react';
 import type { ScheduleSession } from '../../data/campusData';
 import type { AppView } from './types';
@@ -272,7 +272,7 @@ export const HomeDashboard = memo(function HomeDashboard({
 
         <button
           type="button"
-          onClick={() => onNavigate('campus-life')}
+          onClick={() => onNavigate('cafeteria')}
           className="h-[clamp(66px,9.2dvh,84px)] rounded-[15px] flex flex-col items-center justify-center gap-1.5 active:scale-[0.97] transition-transform cursor-pointer focus:outline-none"
           style={{
             background: isDark
@@ -283,12 +283,12 @@ export const HomeDashboard = memo(function HomeDashboard({
             boxShadow: 'var(--shadow-card)',
           }}
         >
-          <Users
+          <UtensilsCrossed
             className="w-[21px] h-[21px]"
             style={{ color: isDark ? '#F5E2AC' : 'currentColor' }}
             strokeWidth={1.85}
           />
-          <span className="text-[12px] font-sans font-bold leading-none">Campus Life</span>
+          <span className="text-[12px] font-sans font-bold leading-none">Cafeteria</span>
         </button>
       </section>
 

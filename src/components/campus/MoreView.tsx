@@ -21,7 +21,7 @@ export interface MoreViewProps {
   avatarUrl: string;
   onOpenNotifications: () => void;
   onNavigateTab: (
-    tab: 'profile' | 'lectures' | 'assignments' | 'padel' | 'campus-life'
+    tab: 'profile' | 'lectures' | 'assignments' | 'padel' | 'cafeteria' | 'campus-life'
   ) => void;
   onBack?: () => void;
   onSignOut: () => void;
@@ -270,6 +270,20 @@ export function MoreView({
           >
             <span>Assignments &amp; Deadlines</span>
             <span className="text-[var(--text-accent)] text-[11.5px] font-semibold">Open</span>
+          </button>
+          <button
+            type="button"
+            onClick={() => onNavigateTab('cafeteria')}
+            className="w-full h-[46px] rounded-[14px] px-4 flex items-center justify-between text-[13px] font-medium transition-opacity hover:opacity-90 cursor-pointer"
+            style={{
+              backgroundColor: 'var(--bg-card)',
+              border: '1px solid var(--border-color)',
+              color: 'var(--text-primary)',
+              boxShadow: 'var(--shadow-card)',
+            }}
+          >
+            <span>Campus Cafeteria</span>
+            <span className="text-[var(--text-accent)] text-[11.5px] font-semibold">Order</span>
           </button>
           <button
             type="button"

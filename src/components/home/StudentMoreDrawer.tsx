@@ -17,6 +17,7 @@ import {
   User,
   UserCheck,
   Users,
+  UtensilsCrossed,
   X,
 } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext';
@@ -153,6 +154,12 @@ export const StudentMoreDrawer = memo(function StudentMoreDrawer({
     {
       title: 'Campus Services',
       items: [
+        {
+          view: 'cafeteria',
+          label: 'Campus Cafeteria',
+          icon: UtensilsCrossed,
+          tone: 'gold',
+        },
         {
           view: 'padel',
           label: 'Padel Courts',
