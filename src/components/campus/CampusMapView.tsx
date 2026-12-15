@@ -26,35 +26,35 @@ interface MapLandmark {
   category: Exclude<MapCategory, 'All'>;
 }
 
-const MAP_URL = '/assets/aistudio/UEC_Map_b30a442e.html';
+const MAP_URL = '/assets/aistudio/UEC_Map__3__e4fc2a9e.html';
 
 const MAP_LANDMARKS: MapLandmark[] = [
-  { id: 'main', navLabel: 'المبنى الرئيسي', badge: 'HQ', ar: 'المبنى الرئيسي UEC (الإدارة)', en: 'UEC Main Administration Building', category: 'Landmarks' },
-  { id: 'library', navLabel: 'المكتبة', badge: 'LIB', ar: 'المكتبة المركزية', en: 'Central Library', category: 'Academic' },
+  { id: 'main', navLabel: 'Main Building', badge: 'HQ', ar: 'المبنى الرئيسي UEC (الإدارة)', en: 'UEC Main Administration Building', category: 'Landmarks' },
+  { id: 'library', navLabel: 'Library', badge: 'LIB', ar: 'المكتبة المركزية', en: 'Central Library', category: 'Academic' },
   { id: 'bldg_b', navLabel: 'Building B', badge: 'B', ar: 'مبنى B الأكاديمي', en: 'Building B', category: 'Academic' },
-  { id: 'bldg_c', navLabel: 'مبنى C', badge: 'C', ar: 'مبنى C الأكاديمي', en: 'Building C', category: 'Academic' },
-  { id: 'd1_front', navLabel: 'D1 الوش', badge: 'D1', ar: 'مبنى D1 (الواجهة الأمامية)', en: 'Building D1 — Front', category: 'Academic' },
-  { id: 'd1_back', navLabel: 'D1 المخازن', badge: 'D1', ar: 'مبنى D1 (المخازن)', en: 'Building D1 — Storage', category: 'Academic' },
-  { id: 'spine', navLabel: 'الممر والجناحات', badge: 'SP', ar: 'الممر الشرقي والجناحات', en: 'Eastern Spine & Wings', category: 'Academic' },
-  { id: 'bldg_12', navLabel: 'مبنى 12', badge: '12', ar: 'الهنجر الأزرق (مبنى 12)', en: 'Blue Hangar (Building 12)', category: 'Academic' },
-  { id: 'bldg_16', navLabel: 'مبنى 16', badge: '16', ar: 'مبنى A (مبنى 16)', en: 'Building A (Block 16)', category: 'Academic' },
-  { id: 'bldg_17', navLabel: 'مبنى 17', badge: '17', ar: 'مبنى B الفرعي (مبنى 17)', en: 'Building B Annex (Block 17)', category: 'Academic' },
-  { id: 'bldg_24', navLabel: 'مبنى 24', badge: '24', ar: 'مبنى 24', en: 'Building 24', category: 'Academic' },
-  { id: 'cafes', navLabel: 'الكافيهات', badge: 'CAF', ar: 'منطقة الكافيهات والفود كورت', en: 'Cafes & Food Court', category: 'Sports & Dining' },
-  { id: 'courts', navLabel: 'الملاعب', badge: 'SPT', ar: 'الملاعب الرياضية وملاعب البادل', en: 'Football & Padel Courts', category: 'Sports & Dining' },
-  { id: 'park_courts', navLabel: 'الحديقة والملاعب', badge: 'PRK', ar: 'الحديقة والمجمع الرياضي', en: 'Park & Sports Complex', category: 'Sports & Dining' },
-  { id: 'tables', navLabel: 'الترابيزات', badge: 'PLZ', ar: 'ساحة الترابيزات وجلسات الطلاب', en: 'Student Seating Plaza', category: 'Sports & Dining' },
-  { id: 'garden', navLabel: 'الجنينة', badge: 'GDN', ar: 'الحديقة الوسطى والجنينة', en: 'Central Campus Garden', category: 'Landmarks' },
-  { id: 'garage', navLabel: 'الجراج المغطى', badge: 'PKG', ar: 'الجراج المغطى للسيارات', en: 'Shaded Parking Garage', category: 'Landmarks' },
-  { id: 'sign', navLabel: 'اللافتة', badge: 'UEC', ar: 'لافتة University of East Capital', en: 'UEC Entrance Sign', category: 'Landmarks' },
+  { id: 'bldg_c', navLabel: 'Building C', badge: 'C', ar: 'مبنى C الأكاديمي', en: 'Building C', category: 'Academic' },
+  { id: 'd1_front', navLabel: 'D1 Front', badge: 'D1', ar: 'مبنى D1 (الواجهة الأمامية)', en: 'Building D1 — Front', category: 'Academic' },
+  { id: 'd1_back', navLabel: 'D1 Storage', badge: 'D1', ar: 'مبنى D1 (المخازن)', en: 'Building D1 — Storage', category: 'Academic' },
+  { id: 'spine', navLabel: 'Spine & Wings', badge: 'SP', ar: 'الممر الشرقي والجناحات', en: 'Eastern Spine & Wings', category: 'Academic' },
+  { id: 'bldg_12', navLabel: 'Building 12', badge: '12', ar: 'الهنجر الأزرق (مبنى 12)', en: 'Blue Hangar (Building 12)', category: 'Academic' },
+  { id: 'bldg_16', navLabel: 'Building 16', badge: '16', ar: 'مبنى A (مبنى 16)', en: 'Building A (Block 16)', category: 'Academic' },
+  { id: 'bldg_17', navLabel: 'Building 17', badge: '17', ar: 'مبنى B الفرعي (مبنى 17)', en: 'Building B Annex (Block 17)', category: 'Academic' },
+  { id: 'bldg_24', navLabel: 'Building 24', badge: '24', ar: 'مبنى 24', en: 'Building 24', category: 'Academic' },
+  { id: 'cafes', navLabel: 'Cafés', badge: 'CAF', ar: 'منطقة الكافيهات والفود كورت', en: 'Cafes & Food Court', category: 'Sports & Dining' },
+  { id: 'courts', navLabel: 'Fields', badge: 'SPT', ar: 'الملاعب الرياضية وملاعب البادل', en: 'Football & Padel Courts', category: 'Sports & Dining' },
+  { id: 'park_courts', navLabel: 'Park & Fields', badge: 'PRK', ar: 'الحديقة والمجمع الرياضي', en: 'Park & Sports Complex', category: 'Sports & Dining' },
+  { id: 'tables', navLabel: 'Tables', badge: 'PLZ', ar: 'ساحة الترابيزات وجلسات الطلاب', en: 'Student Seating Plaza', category: 'Sports & Dining' },
+  { id: 'garden', navLabel: 'Garden', badge: 'GDN', ar: 'الحديقة الوسطى والجنينة', en: 'Central Campus Garden', category: 'Landmarks' },
+  { id: 'garage', navLabel: 'Covered Garage', badge: 'PKG', ar: 'الجراج المغطى للسيارات', en: 'Shaded Parking Garage', category: 'Landmarks' },
+  { id: 'sign', navLabel: 'Sign', badge: 'UEC', ar: 'لافتة University of East Capital', en: 'UEC Entrance Sign', category: 'Landmarks' },
 ];
 
 const CAMERA_VIEWS: { label: string; navLabel: string }[] = [
-  { label: 'Top', navLabel: 'من فوق' },
-  { label: 'South', navLabel: 'من الجنوب' },
-  { label: 'North', navLabel: 'من الشمال' },
-  { label: 'East', navLabel: 'من الشرق' },
-  { label: 'West', navLabel: 'من الغرب' },
+  { label: 'Top', navLabel: 'Top view' },
+  { label: 'South', navLabel: 'From South' },
+  { label: 'North', navLabel: 'From North' },
+  { label: 'East', navLabel: 'From East' },
+  { label: 'West', navLabel: 'From West' },
 ];
 
 const CATEGORIES: MapCategory[] = ['All', 'Academic', 'Sports & Dining', 'Landmarks'];
@@ -90,10 +90,10 @@ export function CampusMapView({ onBack }: CampusMapViewProps) {
         target.click();
         return true;
       }
-      if (navLabel === 'لف تلقائي' || navLabel === 'وقّف اللف') {
+      if (navLabel === 'Auto-rotate' || navLabel === 'Stop rotating') {
         const rotateBtn = buttons.find((btn) => {
           const txt = btn.textContent?.trim();
-          return txt === 'لف تلقائي' || txt === 'وقّف اللف';
+          return txt === 'Auto-rotate' || txt === 'Stop rotating';
         });
         if (rotateBtn) {
           rotateBtn.click();
@@ -130,7 +130,7 @@ export function CampusMapView({ onBack }: CampusMapViewProps) {
   };
 
   const handleToggleAutoRotate = () => {
-    const clicked = clickMapNavButton(isAutoRotating ? 'وقّف اللف' : 'لف تلقائي');
+    const clicked = clickMapNavButton(isAutoRotating ? 'Stop rotating' : 'Auto-rotate');
     if (clicked) {
       setIsAutoRotating((prev) => !prev);
     }
