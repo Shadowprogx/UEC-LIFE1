@@ -1,0 +1,1054 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Plus Jakarta Sans", -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  --font-serif: "Playfair Display", Georgia, Cambria, "Times New Roman", Times, serif;
+}
+
+:root,
+[data-theme="light"] {
+  --bg-primary: #EFE5CE;
+  --bg-primary-solid: #EFE5CE;
+  --bg-hero: #1E2146;
+  --bg-hero-accent: #262856;
+  --bg-card: #F9F5EB;
+  --bg-card-solid: #F9F5EB;
+  --bg-card-secondary: #E3CFA9;
+  --bg-card-accent: #CFC5DF;
+  --bg-subcard: #EFE5CE;
+  --bg-input: #FFFFFF;
+  --bg-map-canvas: #E3CFA9;
+  --bg-map-track: rgba(29, 30, 58, 0.20);
+
+  --text-primary: #1D1E3A;
+  --text-secondary: #525066;
+  --text-accent: #332052;
+  --text-accent-muted: #525066;
+  --text-placeholder: rgba(82, 80, 102, 0.65);
+
+  --btn-primary-bg: #332052;
+  --btn-primary-text: #F9F5EB;
+  --btn-secondary-bg: #E3CFA9;
+  --btn-secondary-text: #1D1E3A;
+
+  --pill-active-bg: #332052;
+  --pill-active-text: #F9F5EB;
+  --pill-inactive-bg: #F9F5EB;
+  --pill-inactive-border: #C4B9A5;
+  --pill-inactive-text: #1D1E3A;
+
+  --border-color: #DCD0B8;
+  --border-accent-card: #B8AEC8;
+  --border-tan: #CEB991;
+
+  --status-bg: rgba(20, 140, 130, 0.14);
+  --status-border: #0F8A7B;
+  --status-text: #0C6E62;
+  --status-pending-bg: #E3CFA9;
+  --status-pending-text: #5C4318;
+  --status-danger-bg: rgba(220, 38, 38, 0.10);
+  --status-danger-border: rgba(220, 38, 38, 0.35);
+  --status-danger-text: #B91C1C;
+
+  --timer-ring: #332052;
+  --timer-track: #DCD0B8;
+  --timer-bg: #EFE5CE;
+
+  --nav-bg: #F9F5EB;
+  --nav-active-bg: #332052;
+  --nav-active-text: #F9F5EB;
+  --nav-inactive-text: #1D1E3A;
+  --nav-scan-bg: #332052;
+  --nav-scan-text: #F9F5EB;
+  --nav-scan-border: #F9F5EB;
+  --nav-shadow: 0 -4px 20px rgba(29, 30, 58, 0.10);
+  --shadow-card: 0 4px 14px rgba(29, 30, 58, 0.06);
+}
+
+[data-theme="dark"] {
+  --bg-primary: linear-gradient(180deg, #0B1030 0%, #131845 55%, #1A143B 100%);
+  --bg-primary-solid: #10153E;
+  --bg-hero: #121742;
+  --bg-hero-accent: #2C1E5C;
+  --bg-card: rgba(27, 34, 82, 0.95);
+  --bg-card-solid: #171C4A;
+  --bg-card-secondary: rgba(58, 44, 90, 0.95);
+  --bg-card-accent: rgba(50, 34, 92, 0.95);
+  --bg-subcard: rgba(11, 16, 46, 0.72);
+  --bg-input: rgba(9, 13, 38, 0.80);
+  --bg-map-canvas: rgba(19, 25, 66, 0.94);
+  --bg-map-track: rgba(245, 226, 172, 0.28);
+
+  --text-primary: #F7F8FF;
+  --text-secondary: #B5BCE0;
+  --text-accent: #F5E2AC;
+  --text-accent-muted: #D8CDF2;
+  --text-placeholder: rgba(181, 188, 224, 0.50);
+
+  --btn-primary-bg: #F5E2AC;
+  --btn-primary-text: #171936;
+  --btn-secondary-bg: rgba(255, 255, 255, 0.09);
+  --btn-secondary-text: #F7F8FF;
+
+  --pill-active-bg: #F5E2AC;
+  --pill-active-text: #171936;
+  --pill-inactive-bg: rgba(25, 31, 74, 0.88);
+  --pill-inactive-border: rgba(181, 188, 224, 0.24);
+  --pill-inactive-text: #E8EBFF;
+
+  --border-color: rgba(181, 188, 224, 0.16);
+  --border-accent-card: rgba(212, 188, 255, 0.24);
+  --border-tan: rgba(245, 226, 172, 0.34);
+
+  --status-bg: rgba(20, 184, 166, 0.16);
+  --status-border: rgba(56, 232, 198, 0.55);
+  --status-text: #47F0CE;
+  --status-pending-bg: rgba(245, 226, 172, 0.16);
+  --status-pending-text: #F5E2AC;
+  --status-danger-bg: rgba(239, 98, 108, 0.14);
+  --status-danger-border: rgba(248, 113, 113, 0.45);
+  --status-danger-text: #FCA5A5;
+
+  --timer-ring: #F5E2AC;
+  --timer-track: rgba(181, 188, 224, 0.16);
+  --timer-bg: rgba(10, 14, 42, 0.65);
+
+  --nav-bg: #141233;
+  --nav-active-bg: #F5E2AC;
+  --nav-active-text: #171936;
+  --nav-inactive-text: #B5BCE0;
+  --nav-scan-bg: #3B2566;
+  --nav-scan-text: #F5E2AC;
+  --nav-scan-border: #141233;
+  --nav-shadow: 0 -8px 28px rgba(4, 6, 22, 0.58);
+  --shadow-card: 0 10px 26px rgba(5, 8, 28, 0.36), inset 0 1px 0 rgba(255, 255, 255, 0.06);
+}
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  html,
+  body,
+  #root {
+    font-family: var(--font-sans);
+    font-weight: 500;
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    overflow-x: clip;
+    hanging-punctuation: first last;
+    background-color: var(--bg-primary-solid);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button,
+  a,
+  [role="button"] {
+    -webkit-tap-highlight-color: transparent;
+    -webkit-touch-callout: none;
+    user-select: none;
+    -webkit-user-select: none;
+    touch-action: manipulation;
+  }
+
+  button:focus:not(:focus-visible),
+  a:focus:not(:focus-visible),
+  [role="button"]:focus:not(:focus-visible) {
+    outline: none;
+  }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  textarea:focus-visible,
+  select:focus-visible,
+  [role="button"]:focus-visible {
+    outline: 2px solid var(--border-tan);
+    outline-offset: 2px;
+  }
+}
+
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+.no-scrollbar {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+
+@keyframes uecPageForward {
+  0% {
+    opacity: 0.92;
+    transform: translate3d(10px, 0, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes uecPageBack {
+  0% {
+    opacity: 0.92;
+    transform: translate3d(-10px, 0, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes uecPageSoft {
+  0% {
+    opacity: 0.92;
+    transform: translate3d(0, 4px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes uecNavPop {
+  0% {
+    transform: scale(0.92);
+  }
+  65% {
+    transform: scale(1.03);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+@keyframes uecMenuPop {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, -4px, 0) scale(0.96);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes uecSplashGlowA {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(18px, 14px, 0);
+  }
+}
+
+@keyframes uecSplashGlowB {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(-18px, -16px, 0);
+  }
+}
+
+@keyframes uecSplashHalo {
+  0%, 100% {
+    opacity: 0.62;
+    transform: translate3d(0, 0, 0) scale(0.96);
+  }
+  50% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1.06);
+  }
+}
+
+@keyframes uecSplashMote {
+  0%, 100% {
+    opacity: 0.22;
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    opacity: 0.8;
+    transform: translate3d(0, -18px, 0);
+  }
+}
+
+@keyframes uecSplashEnter {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0) scale(0.93);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0) scale(1);
+  }
+}
+
+@keyframes uecSplashFloat {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  50% {
+    transform: translate3d(0, -4px, 0);
+  }
+}
+
+@keyframes uecSplashWave {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 12px, 0);
+  }
+  100% {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+@keyframes uecSplashProgress {
+  0% {
+    transform: scaleX(0);
+  }
+  100% {
+    transform: scaleX(1);
+  }
+}
+
+@keyframes uecQrLaser {
+  0%, 100% {
+    transform: translate3d(0, 10px, 0);
+  }
+  50% {
+    transform: translate3d(0, 170px, 0);
+  }
+}
+
+.uec-page-forward {
+  animation: uecPageForward 160ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.uec-page-back {
+  animation: uecPageBack 160ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.uec-page-soft {
+  animation: uecPageSoft 150ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.uec-nav-pop {
+  animation: uecNavPop 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.uec-menu-pop {
+  animation: uecMenuPop 140ms cubic-bezier(0.22, 1, 0.36, 1) both;
+  transform-origin: top right;
+}
+
+.uec-splash-glow-a {
+  animation: uecSplashGlowA 6s ease-in-out infinite;
+}
+
+.uec-splash-glow-b {
+  animation: uecSplashGlowB 5.8s ease-in-out infinite;
+}
+
+.uec-splash-halo {
+  animation: uecSplashHalo 3.4s ease-in-out infinite;
+}
+
+.uec-splash-mote {
+  animation: uecSplashMote 4.4s ease-in-out infinite;
+}
+
+.uec-splash-enter {
+  animation: uecSplashEnter 480ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.uec-splash-float {
+  animation: uecSplashFloat 3.4s ease-in-out infinite;
+}
+
+.uec-splash-wave {
+  animation: uecSplashWave 520ms cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.uec-splash-progress {
+  animation: uecSplashProgress 820ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.uec-qr-laser {
+  animation: uecQrLaser 2.2s ease-in-out infinite;
+}
+
+/* Remove mobile 300ms tap delay and blue tap flash on interactive controls */
+button,
+a[href],
+[role="button"] {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Global tactile button feel (pure GPU-composited scale + opacity, zero expensive filter repaints) */
+@keyframes uecTactileRelease {
+  0% {
+    scale: var(--uec-press-scale, 0.96);
+  }
+  60% {
+    scale: 1.012;
+  }
+  100% {
+    scale: 1;
+  }
+}
+
+@keyframes uecRippleExpand {
+  0% {
+    transform: scale(0);
+    opacity: 0.85;
+  }
+  100% {
+    transform: scale(1);
+    opacity: 0;
+  }
+}
+
+.uec-ripple-wave {
+  position: absolute;
+  border-radius: 9999px;
+  pointer-events: none;
+  will-change: transform, opacity;
+  animation: uecRippleExpand 380ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+button:not(:disabled):active,
+a[href]:active,
+[role="button"]:not([aria-disabled="true"]):active,
+.uec-tactile-down {
+  scale: var(--uec-press-scale, 0.96);
+  opacity: 0.92;
+  transition: scale 75ms cubic-bezier(0.22, 1, 0.36, 1), opacity 75ms ease-out !important;
+}
+
+.uec-tactile-release {
+  animation: uecTactileRelease 180ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+[data-no-tactile] button:not(:disabled):active,
+[data-no-tactile] a[href]:active,
+[data-no-tactile] [role="button"]:not([aria-disabled="true"]):active,
+[data-no-tactile] .uec-tactile-down {
+  scale: 1 !important;
+  opacity: 1 !important;
+  transition: none !important;
+}
+
+[data-no-tactile] .uec-tactile-release {
+  animation: none !important;
+}
+
+@keyframes ta-shine-sweep {
+  0%,
+  55% {
+    transform: translateX(-140%) skewX(-22deg);
+  }
+  100% {
+    transform: translateX(260%) skewX(-22deg);
+  }
+}
+
+/* ==========================================================================
+   UEC Teaching Assistant Portal — Deep Navy & Electric Blue Enterprise System
+   ========================================================================== */
+.ta-portal-theme {
+  --bg-primary: linear-gradient(180deg, #F7F9FC 0%, #F1F5FA 58%, #EBF0F7 100%);
+  --bg-primary-solid: #F1F5FA;
+  --bg-hero: #0B1228;
+  --bg-hero-accent: #131E3E;
+  --bg-card: #FFFFFF;
+  --bg-card-solid: #FFFFFF;
+  --bg-card-secondary: #EFF6FF;
+  --bg-card-accent: #F4F7FC;
+  --bg-subcard: #F3F6FB;
+  --bg-input: #FFFFFF;
+
+  --text-primary: #0F172A;
+  --text-secondary: #5B677E;
+  --text-placeholder: rgba(91, 103, 126, 0.62);
+
+  /* Default Primary Accent: Electric Blue (Restrained Glow) */
+  --ta-accent-solid: #2563EB;
+  --ta-accent-bright: #3B82F6;
+  --ta-accent-ink: #1D4ED8;
+  --ta-accent-muted: #2563EB;
+  --ta-accent-border: rgba(37, 99, 235, 0.42);
+  --ta-accent-soft: rgba(37, 99, 235, 0.10);
+  --ta-accent-soft-border: rgba(37, 99, 235, 0.24);
+  --ta-accent-orb: rgba(37, 99, 235, 0.06);
+  --ta-accent-glow: rgba(37, 99, 235, 0.16);
+  --ta-cta-gradient: linear-gradient(180deg, #3B82F6 0%, #2563EB 100%);
+  --ta-cta-ink: #FFFFFF;
+  --ta-active-card-bg: #EFF6FF;
+
+  --text-accent: var(--ta-accent-ink);
+  --text-accent-muted: var(--ta-accent-muted);
+
+  --btn-primary-bg: var(--ta-accent-solid);
+  --btn-primary-text: var(--ta-cta-ink);
+  --btn-secondary-bg: #EEF2F8;
+  --btn-secondary-text: #0F172A;
+
+  --pill-active-bg: var(--ta-accent-solid);
+  --pill-active-text: var(--ta-cta-ink);
+  --pill-inactive-bg: #F3F6FB;
+  --pill-inactive-border: #D9E2EF;
+  --pill-inactive-text: #1E293B;
+
+  --border-color: #DFE6F1;
+  --border-accent-card: var(--ta-accent-soft-border);
+  --border-tan: var(--ta-accent-border);
+
+  --status-bg: rgba(13, 148, 136, 0.10);
+  --status-border: rgba(13, 148, 136, 0.28);
+  --status-text: #0F766E;
+  --status-pending-bg: var(--ta-accent-soft);
+  --status-pending-border: var(--ta-accent-soft-border);
+  --status-pending-text: var(--ta-accent-ink);
+  --status-danger-bg: rgba(220, 38, 38, 0.09);
+  --status-danger-border: rgba(220, 38, 38, 0.24);
+  --status-danger-text: #B91C1C;
+
+  --ta-present-solid: #0D9488;
+  --ta-late-solid: #D97706;
+  --ta-absent-solid: #DC2626;
+  --ta-gold-ink: var(--ta-accent-ink);
+  --ta-header-bg: rgba(247, 249, 252, 0.92);
+  --ta-nav-bg: rgba(255, 255, 255, 0.94);
+  --ta-nav-border: #DFE6F1;
+  --ta-nav-active: var(--ta-accent-ink);
+  --ta-nav-inactive: #64748B;
+  --ta-nav-pill: var(--ta-accent-soft);
+  --ta-badge-bg: var(--ta-accent-solid);
+  --ta-badge-text: var(--ta-cta-ink);
+
+  --shadow-card: 0 2px 8px rgba(15, 23, 42, 0.045), 0 1px 2px rgba(15, 23, 42, 0.03);
+  --nav-shadow: 0 -4px 14px rgba(15, 23, 42, 0.05);
+}
+
+[data-theme="dark"] .ta-portal-theme {
+  --bg-primary: linear-gradient(180deg, #090F24 0%, #0C1430 56%, #0A1128 100%);
+  --bg-primary-solid: #0B122A;
+  --bg-hero: #0D1633;
+  --bg-hero-accent: #132046;
+  --bg-card: #111B3A;
+  --bg-card-solid: #101936;
+  --bg-card-secondary: #15224A;
+  --bg-card-accent: #132045;
+  --bg-subcard: #0C142D;
+  --bg-input: #091026;
+
+  --text-primary: #F8FAFC;
+  --text-secondary: #94A3B8;
+  --text-placeholder: rgba(148, 163, 184, 0.54);
+
+  /* Dark Default Primary Accent: Electric Blue (50% Reduced Glow) */
+  --ta-accent-solid: #3B82F6;
+  --ta-accent-bright: #60A5FA;
+  --ta-accent-ink: #60A5FA;
+  --ta-accent-muted: #93C5FD;
+  --ta-accent-border: rgba(96, 165, 250, 0.40);
+  --ta-accent-soft: rgba(59, 130, 246, 0.12);
+  --ta-accent-soft-border: rgba(96, 165, 250, 0.24);
+  --ta-accent-orb: rgba(59, 130, 246, 0.06);
+  --ta-accent-glow: rgba(59, 130, 246, 0.18);
+  --ta-cta-gradient: linear-gradient(180deg, #3B82F6 0%, #2563EB 100%);
+  --ta-cta-ink: #FFFFFF;
+  --ta-active-card-bg: #15244F;
+
+  --btn-secondary-bg: rgba(255, 255, 255, 0.06);
+  --btn-secondary-text: #F8FAFC;
+
+  --pill-inactive-bg: #111B3A;
+  --pill-inactive-border: rgba(148, 163, 184, 0.18);
+  --pill-inactive-text: #E2E8F0;
+
+  --border-color: rgba(148, 163, 184, 0.14);
+
+  --status-bg: rgba(20, 184, 166, 0.13);
+  --status-border: rgba(45, 212, 191, 0.30);
+  --status-text: #5EEAD4;
+  --status-danger-bg: rgba(239, 68, 68, 0.12);
+  --status-danger-border: rgba(248, 113, 113, 0.30);
+  --status-danger-text: #FCA5A5;
+
+  --ta-present-solid: #14B8A6;
+  --ta-absent-solid: #EF4444;
+  --ta-header-bg: rgba(11, 18, 42, 0.90);
+  --ta-nav-bg: rgba(10, 16, 38, 0.92);
+  --ta-nav-border: rgba(148, 163, 184, 0.13);
+  --ta-nav-active: #60A5FA;
+  --ta-nav-inactive: #7E8BA8;
+  --ta-badge-bg: #3B82F6;
+  --ta-badge-text: #FFFFFF;
+
+  --shadow-card: 0 4px 12px rgba(2, 6, 20, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.04);
+  --nav-shadow: 0 -4px 16px rgba(2, 6, 20, 0.32);
+}
+
+/* --- Accent 1: Electric Blue (Primary Enterprise Accent) --- */
+.ta-portal-theme[data-ta-accent="cyan"] {
+  --ta-accent-solid: #2563EB;
+  --ta-accent-bright: #3B82F6;
+  --ta-accent-ink: #1D4ED8;
+  --ta-accent-muted: #2563EB;
+  --ta-accent-border: rgba(37, 99, 235, 0.42);
+  --ta-accent-soft: rgba(37, 99, 235, 0.10);
+  --ta-accent-soft-border: rgba(37, 99, 235, 0.24);
+  --ta-accent-orb: rgba(37, 99, 235, 0.06);
+  --ta-accent-glow: rgba(37, 99, 235, 0.16);
+  --ta-cta-gradient: linear-gradient(180deg, #3B82F6 0%, #2563EB 100%);
+  --ta-cta-ink: #FFFFFF;
+  --ta-active-card-bg: #EFF6FF;
+  --bg-card-secondary: #DBEAFE;
+}
+[data-theme="dark"] .ta-portal-theme[data-ta-accent="cyan"] {
+  --ta-accent-solid: #3B82F6;
+  --ta-accent-bright: #60A5FA;
+  --ta-accent-ink: #60A5FA;
+  --ta-accent-muted: #93C5FD;
+  --ta-accent-border: rgba(96, 165, 250, 0.42);
+  --ta-accent-soft: rgba(59, 130, 246, 0.12);
+  --ta-accent-soft-border: rgba(96, 165, 250, 0.24);
+  --ta-accent-orb: rgba(59, 130, 246, 0.06);
+  --ta-accent-glow: rgba(59, 130, 246, 0.18);
+  --ta-active-card-bg: #15244F;
+  --ta-nav-active: #60A5FA;
+  --ta-badge-bg: #3B82F6;
+  --ta-badge-text: #FFFFFF;
+}
+
+/* --- Accent 2: Warm Amber Gold --- */
+.ta-portal-theme[data-ta-accent="gold"] {
+  --ta-accent-solid: #D97706;
+  --ta-accent-bright: #F59E0B;
+  --ta-accent-ink: #B45309;
+  --ta-accent-muted: #92400E;
+  --ta-accent-border: rgba(217, 119, 6, 0.40);
+  --ta-accent-soft: rgba(245, 158, 11, 0.12);
+  --ta-accent-soft-border: rgba(217, 119, 6, 0.26);
+  --ta-accent-orb: rgba(245, 158, 11, 0.06);
+  --ta-accent-glow: rgba(217, 119, 6, 0.15);
+  --ta-cta-gradient: linear-gradient(180deg, #F59E0B 0%, #D97706 100%);
+  --ta-cta-ink: #FFFFFF;
+  --ta-active-card-bg: #FFFBEB;
+  --bg-card-secondary: #FEF3C7;
+}
+[data-theme="dark"] .ta-portal-theme[data-ta-accent="gold"] {
+  --ta-accent-solid: #F59E0B;
+  --ta-accent-bright: #FBBF24;
+  --ta-accent-ink: #FBBF24;
+  --ta-accent-muted: #FDE68A;
+  --ta-accent-border: rgba(251, 191, 36, 0.38);
+  --ta-accent-soft: rgba(245, 158, 11, 0.12);
+  --ta-accent-soft-border: rgba(251, 191, 36, 0.24);
+  --ta-accent-orb: rgba(245, 158, 11, 0.05);
+  --ta-accent-glow: rgba(245, 158, 11, 0.16);
+  --ta-cta-gradient: linear-gradient(180deg, #FBBF24 0%, #D97706 100%);
+  --ta-cta-ink: #0B122A;
+  --ta-active-card-bg: #1B2344;
+  --ta-nav-active: #FBBF24;
+  --ta-badge-bg: #F59E0B;
+  --ta-badge-text: #0B122A;
+}
+
+/* --- Accent 3: Mint Emerald --- */
+.ta-portal-theme[data-ta-accent="emerald"] {
+  --ta-accent-solid: #059669;
+  --ta-accent-bright: #10B981;
+  --ta-accent-ink: #047857;
+  --ta-accent-muted: #065F46;
+  --ta-accent-border: rgba(16, 185, 129, 0.40);
+  --ta-accent-soft: rgba(16, 185, 129, 0.11);
+  --ta-accent-soft-border: rgba(16, 185, 129, 0.24);
+  --ta-accent-orb: rgba(16, 185, 129, 0.06);
+  --ta-accent-glow: rgba(16, 185, 129, 0.15);
+  --ta-cta-gradient: linear-gradient(180deg, #10B981 0%, #059669 100%);
+  --ta-cta-ink: #FFFFFF;
+  --ta-active-card-bg: #ECFDF5;
+  --bg-card-secondary: #D1FAE5;
+}
+[data-theme="dark"] .ta-portal-theme[data-ta-accent="emerald"] {
+  --ta-accent-solid: #10B981;
+  --ta-accent-bright: #34D399;
+  --ta-accent-ink: #34D399;
+  --ta-accent-muted: #6EE7B7;
+  --ta-accent-border: rgba(52, 211, 153, 0.38);
+  --ta-accent-soft: rgba(16, 185, 129, 0.12);
+  --ta-accent-soft-border: rgba(52, 211, 153, 0.24);
+  --ta-accent-orb: rgba(16, 185, 129, 0.05);
+  --ta-accent-glow: rgba(16, 185, 129, 0.16);
+  --ta-cta-ink: #041D15;
+  --ta-active-card-bg: #112A3E;
+  --ta-nav-active: #34D399;
+  --ta-badge-bg: #10B981;
+  --ta-badge-text: #041D15;
+}
+
+/* --- Accent 4: Indigo Violet --- */
+.ta-portal-theme[data-ta-accent="violet"] {
+  --ta-accent-solid: #7C3AED;
+  --ta-accent-bright: #8B5CF6;
+  --ta-accent-ink: #6D28D9;
+  --ta-accent-muted: #5B21B6;
+  --ta-accent-border: rgba(124, 58, 237, 0.40);
+  --ta-accent-soft: rgba(124, 58, 237, 0.11);
+  --ta-accent-soft-border: rgba(124, 58, 237, 0.24);
+  --ta-accent-orb: rgba(124, 58, 237, 0.06);
+  --ta-accent-glow: rgba(124, 58, 237, 0.15);
+  --ta-cta-gradient: linear-gradient(180deg, #8B5CF6 0%, #7C3AED 100%);
+  --ta-cta-ink: #FFFFFF;
+  --ta-active-card-bg: #F5F3FF;
+  --bg-card-secondary: #EDE9FE;
+}
+[data-theme="dark"] .ta-portal-theme[data-ta-accent="violet"] {
+  --ta-accent-solid: #8B5CF6;
+  --ta-accent-bright: #A78BFA;
+  --ta-accent-ink: #A78BFA;
+  --ta-accent-muted: #DDD6FE;
+  --ta-accent-border: rgba(167, 139, 250, 0.38);
+  --ta-accent-soft: rgba(139, 92, 246, 0.12);
+  --ta-accent-soft-border: rgba(167, 139, 250, 0.24);
+  --ta-accent-orb: rgba(139, 92, 246, 0.05);
+  --ta-accent-glow: rgba(139, 92, 246, 0.16);
+  --ta-cta-ink: #FFFFFF;
+  --ta-active-card-bg: #1E1C4A;
+  --ta-nav-active: #A78BFA;
+  --ta-badge-bg: #8B5CF6;
+  --ta-badge-text: #FFFFFF;
+}
+
+/* --- Accent 5: Crimson Red --- */
+.ta-portal-theme[data-ta-accent="rose"] {
+  --ta-accent-solid: #DC2626;
+  --ta-accent-bright: #EF4444;
+  --ta-accent-ink: #B91C1C;
+  --ta-accent-muted: #991B1B;
+  --ta-accent-border: rgba(220, 38, 38, 0.40);
+  --ta-accent-soft: rgba(220, 38, 38, 0.10);
+  --ta-accent-soft-border: rgba(220, 38, 38, 0.24);
+  --ta-accent-orb: rgba(220, 38, 38, 0.05);
+  --ta-accent-glow: rgba(220, 38, 38, 0.15);
+  --ta-cta-gradient: linear-gradient(180deg, #EF4444 0%, #DC2626 100%);
+  --ta-cta-ink: #FFFFFF;
+  --ta-active-card-bg: #FEF2F2;
+  --bg-card-secondary: #FEE2E2;
+}
+[data-theme="dark"] .ta-portal-theme[data-ta-accent="rose"] {
+  --ta-accent-solid: #EF4444;
+  --ta-accent-bright: #F87171;
+  --ta-accent-ink: #F87171;
+  --ta-accent-muted: #FCA5A5;
+  --ta-accent-border: rgba(248, 113, 113, 0.38);
+  --ta-accent-soft: rgba(239, 68, 68, 0.12);
+  --ta-accent-soft-border: rgba(248, 113, 113, 0.24);
+  --ta-accent-orb: rgba(239, 68, 68, 0.05);
+  --ta-accent-glow: rgba(239, 68, 68, 0.17);
+  --ta-active-card-bg: #2B1835;
+  --ta-nav-active: #F87171;
+  --ta-badge-bg: #EF4444;
+  --ta-badge-text: #FFFFFF;
+}
+
+/* Consistent modern sans-serif across TA Portal */
+.ta-portal-theme .font-serif {
+  font-family: var(--font-sans) !important;
+  letter-spacing: -0.02em;
+}
+
+/* Slashed zeros + tabular alignment for course codes & university IDs */
+.ta-code-num {
+  font-variant-numeric: tabular-nums slashed-zero;
+}
+
+/* Restrained Primary CTA inside TA Portal (controlled elevation, no neon halo) */
+.ta-portal-theme .ta-btn-primary {
+  white-space: nowrap;
+  background: var(--ta-cta-gradient) !important;
+  color: var(--ta-cta-ink) !important;
+  box-shadow: 0 2px 8px var(--ta-accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 160ms ease, filter 140ms ease;
+}
+
+.ta-portal-theme .ta-btn-primary:hover:not(:disabled) {
+  filter: brightness(1.04);
+  box-shadow: 0 4px 12px var(--ta-accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+}
+
+/* Smooth hover polish for interactive TA cards & list items */
+.ta-portal-theme .ta-soft-card {
+  transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 160ms ease,
+    border-color 160ms ease,
+    background-color 150ms ease;
+}
+
+.ta-portal-theme .ta-soft-card:hover {
+  border-color: var(--border-tan) !important;
+}
+
+/* Subtle calm row highlight */
+.ta-portal-theme .ta-soft-row {
+  transition: background-color 140ms ease;
+}
+
+.ta-portal-theme .ta-soft-row:hover {
+  background-color: var(--bg-subcard);
+}
+
+.ta-cta-shine {
+  position: relative;
+  overflow: hidden;
+}
+
+.doctor-portal-theme .ta-cta-shine::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  width: 48%;
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0) 0%,
+    rgba(255, 255, 255, 0.32) 50%,
+    rgba(255, 255, 255, 0) 100%
+  );
+  transform: translateX(-140%) skewX(-22deg);
+  animation: ta-shine-sweep 4.6s cubic-bezier(0.25, 0.8, 0.25, 1) infinite;
+  pointer-events: none;
+}
+
+.ta-gloss-tile {
+  position: relative;
+  overflow: hidden;
+  transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 180ms ease,
+    border-color 180ms ease,
+    background-color 150ms ease;
+}
+
+.ta-gloss-tile:hover {
+  border-color: var(--border-tan);
+}
+
+/* ==========================================================================
+   UEC Doctor Portal — Imperial Academic Burgundy & Antique Gold (Fixed Prestige Palette)
+   ========================================================================== */
+.doctor-portal-theme {
+  --bg-primary: linear-gradient(180deg, #F8F3E9 0%, #F1E8D8 60%, #EAE0CE 100%);
+  --bg-primary-solid: #F3ECDE;
+  --bg-hero: #4A1120;
+  --bg-hero-accent: #63192D;
+  --bg-card: #FFFDF8;
+  --bg-card-solid: #FFFDF8;
+  --bg-card-secondary: #EFE2CC;
+  --bg-card-accent: #F4EAE5;
+  --bg-subcard: #F3EBDC;
+  --bg-input: #FFFFFF;
+
+  --text-primary: #241217;
+  --text-secondary: #685258;
+  --text-placeholder: rgba(104, 82, 88, 0.62);
+
+  /* Prestige Doctoral Accent: Imperial Academic Burgundy + Antique Gold Trim */
+  --ta-accent-solid: #61182C;
+  --ta-accent-bright: #7D213A;
+  --ta-accent-ink: #61182C;
+  --ta-accent-muted: #7C5B34;
+  --ta-accent-border: #C49A45;
+  --ta-accent-soft: rgba(97, 24, 44, 0.09);
+  --ta-accent-soft-border: rgba(196, 154, 69, 0.42);
+  --ta-accent-orb: rgba(196, 154, 69, 0.16);
+  --ta-accent-glow: rgba(97, 24, 44, 0.24);
+  --ta-cta-gradient: linear-gradient(135deg, #741D35 0%, #5A1528 55%, #3F0D1B 100%);
+  --ta-cta-ink: #FAF3E3;
+  --ta-active-card-bg: #F6EDE1;
+
+  --text-accent: #61182C;
+  --text-accent-muted: #7D5E32;
+
+  --btn-primary-bg: #5E172A;
+  --btn-primary-text: #FAF3E3;
+  --btn-secondary-bg: #EFE2CC;
+  --btn-secondary-text: #241217;
+
+  --pill-active-bg: #5E172A;
+  --pill-active-text: #FAF3E3;
+  --pill-inactive-bg: #FFFDF8;
+  --pill-inactive-border: #D9C9AE;
+  --pill-inactive-text: #241217;
+
+  --border-color: #E2D5BE;
+  --border-accent-card: #D1B88E;
+  --border-tan: #C49A45;
+
+  --status-bg: rgba(15, 118, 110, 0.12);
+  --status-border: #0F766E;
+  --status-text: #0C5F58;
+  --status-pending-bg: #F2E4C8;
+  --status-pending-border: #C49A45;
+  --status-pending-text: #6B4A14;
+  --status-danger-bg: rgba(185, 28, 28, 0.10);
+  --status-danger-border: rgba(185, 28, 28, 0.34);
+  --status-danger-text: #991B1B;
+
+  --ta-present-solid: #0F766E;
+  --ta-late-solid: #C49A45;
+  --ta-absent-solid: #B91C1C;
+  --ta-gold-ink: #A07524;
+  --ta-header-bg: rgba(248, 243, 233, 0.94);
+  --ta-nav-bg: rgba(255, 253, 248, 0.96);
+  --ta-nav-border: rgba(196, 154, 69, 0.36);
+  --ta-nav-active: #5E172A;
+  --ta-nav-inactive: #685258;
+  --ta-nav-pill: rgba(97, 24, 44, 0.09);
+  --ta-badge-bg: #5E172A;
+  --ta-badge-text: #FAF3E3;
+
+  --shadow-card: 0 5px 16px rgba(52, 16, 26, 0.07);
+  --nav-shadow: 0 12px 30px rgba(48, 14, 24, 0.18);
+}
+
+[data-theme="dark"] .doctor-portal-theme {
+  --bg-primary: linear-gradient(180deg, #13090E 0%, #1C0D14 54%, #26121C 100%);
+  --bg-primary-solid: #170B11;
+  --bg-hero: #2B0D18;
+  --bg-hero-accent: #4D1528;
+  --bg-card: rgba(38, 19, 28, 0.94);
+  --bg-card-solid: #24111A;
+  --bg-card-secondary: rgba(68, 24, 40, 0.94);
+  --bg-card-accent: rgba(54, 21, 35, 0.95);
+  --bg-subcard: rgba(24, 11, 17, 0.78);
+  --bg-input: rgba(18, 8, 13, 0.85);
+
+  --text-primary: #FAF4EC;
+  --text-secondary: #CBB6B1;
+  --text-placeholder: rgba(203, 182, 177, 0.50);
+
+  /* Prestige Doctoral Dark Accent: Antique Burnished Gold on Velvet Obsidian-Burgundy */
+  --ta-accent-solid: #E5C16C;
+  --ta-accent-bright: #F6DC9B;
+  --ta-accent-ink: #E5C16C;
+  --ta-accent-muted: #D9B785;
+  --ta-accent-border: rgba(229, 193, 108, 0.44);
+  --ta-accent-soft: rgba(229, 193, 108, 0.14);
+  --ta-accent-soft-border: rgba(229, 193, 108, 0.34);
+  --ta-accent-orb: rgba(229, 193, 108, 0.11);
+  --ta-accent-glow: rgba(229, 193, 108, 0.30);
+  --ta-cta-gradient: linear-gradient(135deg, #F6DC9B 0%, #E5C16C 52%, #C99B3E 100%);
+  --ta-cta-ink: #240B13;
+  --ta-active-card-bg: rgba(74, 23, 41, 0.90);
+
+  --text-accent: #E5C16C;
+  --text-accent-muted: #D9B785;
+
+  --btn-primary-bg: #E5C16C;
+  --btn-primary-text: #240B13;
+  --btn-secondary-bg: rgba(255, 255, 255, 0.08);
+  --btn-secondary-text: #FAF4EC;
+
+  --pill-active-bg: #E5C16C;
+  --pill-active-text: #240B13;
+  --pill-inactive-bg: rgba(42, 20, 30, 0.90);
+  --pill-inactive-border: rgba(229, 193, 108, 0.22);
+  --pill-inactive-text: #F2E7DF;
+
+  --border-color: rgba(229, 193, 108, 0.16);
+  --border-accent-card: rgba(229, 193, 108, 0.28);
+  --border-tan: rgba(229, 193, 108, 0.40);
+
+  --status-bg: rgba(20, 184, 166, 0.16);
+  --status-border: rgba(56, 232, 198, 0.52);
+  --status-text: #47F0CE;
+  --status-pending-bg: rgba(229, 193, 108, 0.16);
+  --status-pending-border: rgba(229, 193, 108, 0.34);
+  --status-pending-text: #E5C16C;
+  --status-danger-bg: rgba(239, 98, 108, 0.14);
+  --status-danger-border: rgba(248, 113, 113, 0.45);
+  --status-danger-text: #FCA5A5;
+
+  --ta-present-solid: #14B8A6;
+  --ta-late-solid: #E5C16C;
+  --ta-absent-solid: #EF4444;
+  --ta-gold-ink: #E5C16C;
+  --ta-header-bg: rgba(24, 11, 17, 0.92);
+  --ta-nav-bg: rgba(34, 16, 25, 0.96);
+  --ta-nav-border: rgba(229, 193, 108, 0.26);
+  --ta-nav-active: #E5C16C;
+  --ta-nav-inactive: #CBB6B1;
+  --ta-nav-pill: rgba(229, 193, 108, 0.14);
+  --ta-badge-bg: #E5C16C;
+  --ta-badge-text: #240B13;
+
+  --shadow-card: 0 10px 26px rgba(9, 3, 6, 0.46), inset 0 1px 0 rgba(246, 220, 155, 0.06);
+  --nav-shadow: 0 14px 34px rgba(8, 2, 5, 0.68);
+}
+
+.doctor-portal-theme .ta-btn-primary {
+  white-space: nowrap;
+  background: var(--ta-cta-gradient) !important;
+  color: var(--ta-cta-ink) !important;
+  box-shadow: 0 6px 20px var(--ta-accent-glow), inset 0 1px 0 rgba(255, 255, 255, 0.35);
+  transition: transform 160ms cubic-bezier(0.22, 1, 0.36, 1), box-shadow 200ms ease, filter 160ms ease;
+}
+
+.doctor-portal-theme .ta-soft-card {
+  transition: transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 200ms ease,
+    border-color 200ms ease,
+    background-color 180ms ease;
+}
+
+.doctor-portal-theme .ta-soft-card:hover {
+  transform: translateY(-1px);
+  border-color: var(--border-tan) !important;
+}
+
+.doctor-portal-theme .ta-soft-row {
+  transition: background-color 150ms ease;
+}
+
+.doctor-portal-theme .ta-soft-row:hover {
+  background-color: var(--bg-subcard);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .uec-page-forward,
+  .uec-page-back,
+  .uec-page-soft,
+  .uec-nav-pop,
+  .uec-menu-pop,
+  .uec-splash-glow-a,
+  .uec-splash-glow-b,
+  .uec-splash-halo,
+  .uec-splash-mote,
+  .uec-splash-enter,
+  .uec-splash-float,
+  .uec-splash-wave,
+  .uec-splash-progress,
+  .uec-qr-laser,
+  .uec-tactile-release,
+  .uec-ripple-wave,
+  .ta-cta-shine::after {
+    animation: none;
+  }
+
+  button:not(:disabled):active,
+  a[href]:active,
+  [role="button"]:not([aria-disabled="true"]):active,
+  .uec-tactile-down {
+    scale: 1;
+  }
+}
+
+
+
