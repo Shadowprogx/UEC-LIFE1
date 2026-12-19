@@ -9,6 +9,7 @@ export type AppView =
   | 'assignments'
   | 'padel'
   | 'cafeteria'
+  | 'library'
   | 'campus-life'
   | 'gpa'
   | 'notifications';

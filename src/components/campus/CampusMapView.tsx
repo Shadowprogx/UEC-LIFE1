@@ -231,6 +231,8 @@ export function CampusMapView({ onBack }: CampusMapViewProps) {
               src={MAP_URL}
               title="University of East Capital — Interactive 3D Campus Map"
               onLoad={() => setIsLoaded(true)}
+              sandbox="allow-scripts allow-same-origin"
+              referrerPolicy="no-referrer"
               className="w-full h-full border-0 block bg-[#14213d]"
               allow="fullscreen"
             />

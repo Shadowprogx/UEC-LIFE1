@@ -95,7 +95,7 @@ export const PWAInstallButton = memo(function PWAInstallButton({
           role="dialog"
           aria-modal="true"
           aria-label="Install UEC Life on iOS"
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-5"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/70 p-5"
           onClick={() => setShowIOSGuide(false)}
         >
           <div

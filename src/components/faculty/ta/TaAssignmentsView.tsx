@@ -743,7 +743,7 @@ export const TaAssignmentsView = memo(function TaAssignmentsView({
             role="dialog"
             aria-modal="true"
             aria-label={previewSubmission.fileName}
-            className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/70 backdrop-blur-sm p-3"
+            className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/76 p-3"
             onClick={() => setPreviewSubmission(null)}
           >
             <div

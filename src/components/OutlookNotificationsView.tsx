@@ -13,6 +13,7 @@ import {
 } from 'lucide-react';
 import { OutlookAttachment, OutlookMessage } from '../data/campusData';
 import { useTheme } from '../context/ThemeContext';
+import { isSafeBlobUrl } from '../utils/safeValidation';
 
 interface OutlookNotificationsViewProps {
   studentEmail: string;
@@ -546,7 +547,7 @@ export function OutlookNotificationsView({
           role="dialog"
           aria-modal="true"
           aria-label={previewAttachment.file.name}
-          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/70 backdrop-blur-sm p-3"
+          className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/76 p-3"
           onClick={() => setPreviewAttachment(null)}
         >
           <div
@@ -581,16 +582,19 @@ export function OutlookNotificationsView({
             </div>
 
             <div className="p-4 overflow-y-auto space-y-3">
-              {previewAttachment.file.objectUrl && previewAttachment.file.isImage ? (
+              {isSafeBlobUrl(previewAttachment.file.objectUrl) && previewAttachment.file.isImage ? (
                 <img
                   src={previewAttachment.file.objectUrl}
                   alt={previewAttachment.file.name}
+                  referrerPolicy="no-referrer"
                   className="w-full max-h-[54dvh] object-contain rounded-[12px] bg-black/20 border border-[var(--border-color)]"
                 />
-              ) : previewAttachment.file.objectUrl && previewAttachment.file.isPdf ? (
+              ) : isSafeBlobUrl(previewAttachment.file.objectUrl) && previewAttachment.file.isPdf ? (
                 <iframe
                   src={previewAttachment.file.objectUrl}
                   title={previewAttachment.file.name}
+                  sandbox="allow-downloads"
+                  referrerPolicy="no-referrer"
                   className="w-full h-[54dvh] rounded-[12px] bg-white border border-[var(--border-color)]"
                 />
               ) : (

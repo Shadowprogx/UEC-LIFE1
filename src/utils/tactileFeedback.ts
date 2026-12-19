@@ -1,19 +1,23 @@
 /**
- * Lightweight, zero-reflow tactile feedback engine for UEC Life.
- * Batches DOM reads before requestAnimationFrame writes, cancels cleanly during
- * touch scrolling, and caches reduced-motion preference so every tap stays 60/120fps.
+ * Scroll-safe, zero-portal tactile feedback engine for UEC Life.
+ *
+ * Key guarantees:
+ * - Zero `position: fixed` overlay layers (prevents floating/lagging boxes during scroll).
+ * - Touch press feedback waits briefly so scroll/drag gestures never flash or stick.
+ * - Immediately cancels on pointer drag (> 6px), native scroll, pointercancel, or blur.
+ * - Single active control tracked at a time so adjacent icons never stay lit.
  */
 
 const INTERACTIVE_SELECTOR = 'button, a[href], [role="button"]';
-const RELEASE_ANIMATION_MS = 180;
-const RIPPLE_FALLBACK_MS = 460;
-const SCROLL_CANCEL_PX = 8;
-const MAX_CONCURRENT_RIPPLES = 2;
+const TOUCH_PRESS_DELAY_MS = 28;
+const RELEASE_ANIMATION_MS = 145;
+const DRAG_CANCEL_PX = 6;
 
 let initialized = false;
-let rippleLayer: HTMLDivElement | null = null;
 let reducedMotion = false;
-let activeRipples = 0;
+let activeEl: HTMLElement | null = null;
+let pressDelayTimer: number | null = null;
+let releaseTimer: number | null = null;
 
 function initReducedMotionWatcher(): void {
   if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
@@ -27,25 +31,6 @@ function initReducedMotionWatcher(): void {
   }
 }
 
-function getRippleLayer(): HTMLDivElement {
-  if (rippleLayer && rippleLayer.isConnected) {
-    return rippleLayer;
-  }
-  const existing = document.getElementById('uec-ripple-layer') as HTMLDivElement | null;
-  if (existing) {
-    rippleLayer = existing;
-    return existing;
-  }
-  const layer = document.createElement('div');
-  layer.id = 'uec-ripple-layer';
-  layer.setAttribute('aria-hidden', 'true');
-  layer.style.cssText =
-    'position:fixed;inset:0;pointer-events:none;z-index:9999;overflow:hidden;contain:strict;';
-  document.body.appendChild(layer);
-  rippleLayer = layer;
-  return layer;
-}
-
 function isDisabledControl(el: HTMLElement): boolean {
   if (el.hasAttribute('disabled') || el.getAttribute('aria-disabled') === 'true') {
     return true;
@@ -56,38 +41,10 @@ function isDisabledControl(el: HTMLElement): boolean {
   return false;
 }
 
-function parseRgb(colorStr: string): [number, number, number, number] | null {
-  const match = colorStr.match(
-    /rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)(?:\s*,\s*([\d.]+))?\s*\)/i
-  );
-  if (!match) return null;
-  return [
-    Number(match[1]),
-    Number(match[2]),
-    Number(match[3]),
-    match[4] !== undefined ? Number(match[4]) : 1,
-  ];
-}
-
-function getRippleColor(computedBg: string): string {
-  const isDarkTheme = document.documentElement.getAttribute('data-theme') === 'dark';
-  const rgba = parseRgb(computedBg);
-
-  if (rgba && rgba[3] > 0.25) {
-    const luminance = (0.299 * rgba[0] + 0.587 * rgba[1] + 0.114 * rgba[2]) / 255;
-    if (luminance < 0.48) {
-      return 'rgba(255, 248, 226, 0.30)';
-    }
-    return 'rgba(29, 30, 58, 0.16)';
-  }
-
-  return isDarkTheme ? 'rgba(245, 226, 172, 0.22)' : 'rgba(51, 32, 82, 0.14)';
-}
-
 function triggerHaptic(): void {
   try {
     if (typeof navigator !== 'undefined' && typeof navigator.vibrate === 'function') {
-      navigator.vibrate(8);
+      navigator.vibrate(6);
     }
   } catch {
     // Ignore on browsers that disallow or omit vibration
@@ -96,50 +53,29 @@ function triggerHaptic(): void {
 
 function computePressScale(rect: DOMRect): string {
   const maxDim = Math.max(rect.width, rect.height);
-  if (maxDim <= 96) return '0.94';
-  if (maxDim <= 240) return '0.965';
-  return '0.98';
+  if (maxDim <= 96) return '0.955';
+  if (maxDim <= 240) return '0.972';
+  return '0.985';
 }
 
-function spawnRippleFromMetrics(
-  rect: DOMRect,
-  borderRadius: string,
-  backgroundColor: string,
-  clientX: number,
-  clientY: number
-): void {
-  if (reducedMotion || activeRipples >= MAX_CONCURRENT_RIPPLES) return;
-  if (rect.width < 4 || rect.height < 4) return;
-  if (rect.width > window.innerWidth * 0.95 && rect.height > window.innerHeight * 0.65) {
-    return;
+function clearTimers(): void {
+  if (pressDelayTimer !== null) {
+    window.clearTimeout(pressDelayTimer);
+    pressDelayTimer = null;
   }
+  if (releaseTimer !== null) {
+    window.clearTimeout(releaseTimer);
+    releaseTimer = null;
+  }
+}
 
-  const layer = getRippleLayer();
-  const mask = document.createElement('div');
-  mask.style.cssText = `position:fixed;left:${rect.left}px;top:${rect.top}px;width:${rect.width}px;height:${rect.height}px;border-radius:${borderRadius || '12px'};overflow:hidden;pointer-events:none;`;
-
-  const wave = document.createElement('span');
-  const diameter = Math.max(rect.width, rect.height) * 2.1;
-  const relX = clientX - rect.left;
-  const relY = clientY - rect.top;
-
-  wave.className = 'uec-ripple-wave';
-  wave.style.cssText = `width:${diameter}px;height:${diameter}px;left:${relX - diameter / 2}px;top:${relY - diameter / 2}px;background:${getRippleColor(backgroundColor)};`;
-
-  mask.appendChild(wave);
-  layer.appendChild(mask);
-  activeRipples += 1;
-
-  let cleaned = false;
-  const cleanup = () => {
-    if (cleaned) return;
-    cleaned = true;
-    activeRipples = Math.max(0, activeRipples - 1);
-    mask.remove();
-  };
-
-  wave.addEventListener('animationend', cleanup, { once: true });
-  window.setTimeout(cleanup, RIPPLE_FALLBACK_MS);
+function clearActiveTactile(): void {
+  clearTimers();
+  if (activeEl) {
+    activeEl.classList.remove('uec-tactile-down', 'uec-tactile-release');
+    activeEl.style.removeProperty('--uec-press-scale');
+    activeEl = null;
+  }
 }
 
 export function initTactileFeedback(): void {
@@ -147,10 +83,22 @@ export function initTactileFeedback(): void {
   initialized = true;
   initReducedMotionWatcher();
 
+  // Remove any legacy fixed ripple layer if present
+  const staleLayer = document.getElementById('uec-ripple-layer');
+  if (staleLayer) staleLayer.remove();
+
+  // Immediately clear tactile state on any scroll (including nested scroll containers)
+  window.addEventListener('scroll', clearActiveTactile, { capture: true, passive: true });
+  window.addEventListener('blur', clearActiveTactile, { passive: true });
+  document.addEventListener('visibilitychange', clearActiveTactile, { passive: true });
+
   document.addEventListener(
     'pointerdown',
     (event: PointerEvent) => {
       if (event.pointerType === 'mouse' && event.button !== 0) return;
+
+      // Always reset any prior element first so two icons can never highlight together
+      clearActiveTactile();
 
       const target = event.target as HTMLElement | null;
       if (!target) return;
@@ -158,85 +106,112 @@ export function initTactileFeedback(): void {
       const interactive = target.closest(INTERACTIVE_SELECTOR) as HTMLElement | null;
       if (!interactive || isDisabledControl(interactive)) return;
 
-      // Single READ phase before any DOM mutations (prevents layout thrashing)
       const rect = interactive.getBoundingClientRect();
+      if (rect.width < 4 || rect.height < 4) return;
       if (rect.width > window.innerWidth * 0.95 && rect.height > window.innerHeight * 0.65) {
         return;
       }
 
       const startX = event.clientX;
       const startY = event.clientY;
-      const computed = reducedMotion ? null : window.getComputedStyle(interactive);
-      const borderRadius = computed?.borderRadius ?? '12px';
-      const backgroundColor = computed?.backgroundColor ?? '';
       const pressScale = computePressScale(rect);
+      const isTouch = event.pointerType !== 'mouse';
 
-      let cancelledByScroll = false;
-      let released = false;
-      let rafId = 0;
+      let cancelled = false;
+      let finished = false;
+      let pressedApplied = false;
 
-      // Defer visual press + ripple write to the next animation frame
-      rafId = window.requestAnimationFrame(() => {
-        rafId = 0;
-        if (cancelledByScroll || released || !interactive.isConnected) return;
-        triggerHaptic();
+      activeEl = interactive;
+
+      const applyPress = () => {
+        pressDelayTimer = null;
+        if (cancelled || finished || !interactive.isConnected || activeEl !== interactive) return;
+        pressedApplied = true;
         if (!reducedMotion) {
           interactive.style.setProperty('--uec-press-scale', pressScale);
           interactive.classList.remove('uec-tactile-release');
           interactive.classList.add('uec-tactile-down');
-          spawnRippleFromMetrics(rect, borderRadius, backgroundColor, startX, startY);
         }
-      });
+      };
+
+      if (isTouch) {
+        pressDelayTimer = window.setTimeout(applyPress, TOUCH_PRESS_DELAY_MS);
+      } else {
+        applyPress();
+      }
 
       const cleanupListeners = () => {
         window.removeEventListener('pointermove', handleMove);
         window.removeEventListener('pointerup', handleRelease);
         window.removeEventListener('pointercancel', handleCancel);
+        window.removeEventListener('scroll', handleCancel, true);
         interactive.removeEventListener('pointerleave', handleCancel);
       };
 
       const handleCancel = () => {
-        if (released) return;
-        released = true;
-        cancelledByScroll = true;
-        if (rafId) window.cancelAnimationFrame(rafId);
-        interactive.classList.remove('uec-tactile-down', 'uec-tactile-release');
+        if (finished) return;
+        finished = true;
+        cancelled = true;
         cleanupListeners();
+        if (activeEl === interactive) {
+          clearActiveTactile();
+        } else {
+          interactive.classList.remove('uec-tactile-down', 'uec-tactile-release');
+          interactive.style.removeProperty('--uec-press-scale');
+        }
       };
 
       const handleMove = (moveEvent: PointerEvent) => {
         const dx = Math.abs(moveEvent.clientX - startX);
         const dy = Math.abs(moveEvent.clientY - startY);
-        if (dx > SCROLL_CANCEL_PX || dy > SCROLL_CANCEL_PX) {
+        if (dx > DRAG_CANCEL_PX || dy > DRAG_CANCEL_PX) {
           handleCancel();
         }
       };
 
-      const handleRelease = () => {
-        if (released) return;
-        released = true;
+      const handleRelease = (upEvent: PointerEvent) => {
+        if (finished) return;
+        finished = true;
         cleanupListeners();
-        if (rafId) {
-          window.cancelAnimationFrame(rafId);
-          // Fast tap finished within 1 frame: still trigger subtle ripple without sticky delay
-          if (!reducedMotion && !cancelledByScroll && interactive.isConnected) {
-            triggerHaptic();
-            spawnRippleFromMetrics(rect, borderRadius, backgroundColor, startX, startY);
-          }
+
+        const dx = Math.abs(upEvent.clientX - startX);
+        const dy = Math.abs(upEvent.clientY - startY);
+        if (cancelled || dx > DRAG_CANCEL_PX || dy > DRAG_CANCEL_PX || !interactive.isConnected) {
+          if (activeEl === interactive) clearActiveTactile();
           return;
         }
-        interactive.classList.remove('uec-tactile-down');
-        if (!reducedMotion && interactive.isConnected) {
-          interactive.classList.add('uec-tactile-release');
-          window.setTimeout(() => {
-            interactive.classList.remove('uec-tactile-release');
-          }, RELEASE_ANIMATION_MS);
+
+        if (pressDelayTimer !== null) {
+          window.clearTimeout(pressDelayTimer);
+          pressDelayTimer = null;
+        }
+
+        triggerHaptic();
+
+        if (!reducedMotion) {
+          interactive.style.setProperty('--uec-press-scale', pressScale);
+          interactive.classList.remove('uec-tactile-down');
+          if (pressedApplied) {
+            interactive.classList.add('uec-tactile-release');
+            releaseTimer = window.setTimeout(() => {
+              releaseTimer = null;
+              interactive.classList.remove('uec-tactile-release');
+              interactive.style.removeProperty('--uec-press-scale');
+              if (activeEl === interactive) activeEl = null;
+            }, RELEASE_ANIMATION_MS);
+            return;
+          }
+        }
+
+        if (activeEl === interactive) {
+          clearActiveTactile();
         }
       };
 
       window.addEventListener('pointermove', handleMove, { passive: true });
       window.addEventListener('pointerup', handleRelease, { once: true, passive: true });
       window.addEventListener('pointercancel', handleCancel, { once: true, passive: true });
+      window.addEventListener('scroll', handleCancel, { capture: true, once: true, passive: true });
       interactive.addEventListener('pointerleave', handleCancel, { once: true, passive: true });
     },
     { passive: true, capture: true }

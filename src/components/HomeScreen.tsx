@@ -45,6 +45,7 @@ const loadLecturesView = () => import('./academics/LecturesView');
 const loadAssignmentsView = () => import('./academics/AssignmentsView');
 const loadPadelBookingView = () => import('./campus/PadelBookingView');
 const loadCafeteriaView = () => import('./campus/CafeteriaView');
+const loadLibraryView = () => import('./campus/LibraryView');
 const loadCampusLifeView = () => import('./campus/CampusLifeView');
 const loadGpaCalculatorView = () => import('./GpaCalculatorView');
 const loadQrScannerView = () => import('./campus/QrScannerView');
@@ -67,6 +68,9 @@ const PadelBookingView = lazyWithRetry(() =>
 );
 const CafeteriaView = lazyWithRetry(() =>
   loadCafeteriaView().then((m) => ({ default: m.CafeteriaView }))
+);
+const LibraryView = lazyWithRetry(() =>
+  loadLibraryView().then((m) => ({ default: m.LibraryView }))
 );
 const CampusLifeView = lazyWithRetry(() =>
   loadCampusLifeView().then((m) => ({ default: m.CampusLifeView }))
@@ -185,6 +189,16 @@ export function HomeScreen({
   const [localAssignments, setLocalAssignments] = useState<AssignmentItem[]>(INITIAL_ASSIGNMENTS);
   const assignments = externalAssignments ?? localAssignments;
   const [lectureCourseFilter, setLectureCourseFilter] = useState<string | undefined>(undefined);
+  const [highlightedNextLecture, setHighlightedNextLecture] = useState<{
+    courseCode: string;
+    day: string;
+    startTime: string;
+    endTime: string;
+    title: string;
+    location: string;
+    isLive: boolean;
+    nonce: number;
+  } | null>(null);
   const [padelReservations, setPadelReservations] = useState<Record<string, PadelReservation>>(
     INITIAL_PADEL_RESERVATIONS
   );
@@ -197,9 +211,11 @@ export function HomeScreen({
       () => {
         prefetchSafely(loadScheduleView);
         prefetchSafely(loadLecturesView);
+        prefetchSafely(loadLibraryView);
+        prefetchSafely(loadAssignmentsView);
         prefetchSafely(loadMoreView);
       },
-      { timeout: 1500, fallbackDelay: 450 }
+      { timeout: 1500, fallbackDelay: 420 }
     );
   }, []);
 
@@ -289,6 +305,7 @@ export function HomeScreen({
     setIsMoreDrawerOpen(false);
     if (view !== 'lectures') {
       setLectureCourseFilter(undefined);
+      setHighlightedNextLecture(null);
     }
     setVisitedViews((prev) => (prev[view] ? prev : { ...prev, [view]: true }));
     setActiveView(view);
@@ -309,11 +326,24 @@ export function HomeScreen({
     setActiveView('notifications');
   }, []);
 
-  const handleOpenLecturePdf = useCallback((courseCode: string) => {
-    setLectureCourseFilter(courseCode);
-    setVisitedViews((prev) => (prev.lectures ? prev : { ...prev, lectures: true }));
-    setActiveView('lectures');
-  }, []);
+  const handleOpenLecturePdf = useCallback(
+    (session: ScheduleSession) => {
+      setLectureCourseFilter(session.code);
+      setHighlightedNextLecture({
+        courseCode: session.code,
+        day: session.day,
+        startTime: session.startTime,
+        endTime: session.endTime,
+        title: session.title,
+        location: session.location,
+        isLive: Boolean(nextLectureInfo?.isLive),
+        nonce: Date.now(),
+      });
+      setVisitedViews((prev) => (prev.lectures ? prev : { ...prev, lectures: true }));
+      setActiveView('lectures');
+    },
+    [nextLectureInfo?.isLive]
+  );
 
   const handleToggleProfileMenu = useCallback(() => {
     setShowProfileMenu((prev) => !prev);
@@ -414,6 +444,7 @@ export function HomeScreen({
           <div className={activeView === 'lectures' ? 'uec-page-forward w-full' : 'hidden'}>
             <LecturesView
               initialCourseCode={lectureCourseFilter}
+              highlightedLecture={highlightedNextLecture}
               assignments={assignments}
               gpaCourses={gpaCourses}
               courseExtrasByCode={courseExtrasByCode}
@@ -457,6 +488,17 @@ export function HomeScreen({
           </div>
         )}
 
+        {activeView === 'library' && (
+          <div className="uec-page-forward w-full">
+            <LibraryView
+              studentId={studentId}
+              studentName={profile.name}
+              studentGroup={profile.group}
+              onBack={goHome}
+            />
+          </div>
+        )}
+
         {(activeView === 'campus-life' || visitedViews['campus-life']) && (
           <div className={activeView === 'campus-life' ? 'uec-page-forward w-full' : 'hidden'}>
             <CampusLifeView onBack={goHome} />
@@ -465,7 +507,14 @@ export function HomeScreen({
 
         {activeView === 'gpa' && (
           <div className="uec-page-forward w-full">
-            <GpaCalculatorView courses={gpaCourses} onBack={goHome} />
+            <GpaCalculatorView
+              courses={gpaCourses}
+              studentName={profile.name}
+              studentId={studentId}
+              studentEmail={profile.email}
+              studentGroup={profile.group}
+              onBack={goHome}
+            />
           </div>
         )}
 

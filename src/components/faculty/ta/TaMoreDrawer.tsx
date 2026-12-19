@@ -145,7 +145,7 @@ export const TaMoreDrawer = memo(function TaMoreDrawer({
               exit={{ opacity: 0 }}
               transition={{ duration: 0.2 }}
               onClick={onClose}
-              className="absolute inset-0 bg-[#0B0D12]/60 backdrop-blur-[3px] cursor-pointer"
+              className="absolute inset-0 bg-[#0B0D12]/72 cursor-pointer"
               aria-hidden="true"
             />
 

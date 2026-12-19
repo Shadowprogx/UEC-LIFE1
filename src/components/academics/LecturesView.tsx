@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 import {
   ArrowLeft,
@@ -15,6 +15,7 @@ import {
   FileText,
   GraduationCap,
   Layers,
+  Lock,
   MapPin,
   UserCheck,
   X,
@@ -31,7 +32,11 @@ import {
   LectureMaterial,
 } from '../../data/campusData';
 import { useTheme } from '../../context/ThemeContext';
-import type { GpaCourseRow } from '../GpaCalculatorView';
+import type { GpaCourseRow, LetterGrade } from '../GpaCalculatorView';
+import {
+  computeTerm1CourseworkScore,
+  getCourseDetailedAssessments,
+} from '../../data/studentPortalServicesData';
 import { AssignmentCard } from './AssignmentCard';
 import { triggerClientFileDownload } from './fileUtils';
 import { useAssignmentSubmission } from './useAssignmentSubmission';
@@ -103,6 +108,17 @@ const COURSE_CARD_BANNERS: Record<string, CourseCardBannerConfig> = {
   },
 };
 
+export interface HighlightedLectureTarget {
+  courseCode: string;
+  day: string;
+  startTime: string;
+  endTime: string;
+  title: string;
+  location: string;
+  isLive: boolean;
+  nonce: number;
+}
+
 export interface LecturesViewProps {
   assignments: AssignmentItem[];
   gpaCourses?: GpaCourseRow[];
@@ -113,6 +129,7 @@ export interface LecturesViewProps {
   ) => void;
   onBack: () => void;
   initialCourseCode?: string;
+  highlightedLecture?: HighlightedLectureTarget | null;
 }
 
 type CourseDetailSection =
@@ -151,12 +168,14 @@ export function LecturesView({
   onSubmitAssignment,
   onBack,
   initialCourseCode,
+  highlightedLecture,
 }: LecturesViewProps) {
   const { isDark } = useTheme();
   const [selectedCourseCode, setSelectedCourseCode] = useState<string | null>(
     initialCourseCode && initialCourseCode !== 'All' ? initialCourseCode : null
   );
   const [activeSection, setActiveSection] = useState<CourseDetailSection>('lecture');
+  const highlightedCardRef = useRef<HTMLDivElement | null>(null);
   const [previewDoc, setPreviewDoc] = useState<PreviewSheetData | null>(null);
   const [courseAssignmentFilter, setCourseAssignmentFilter] = useState<'Pending' | 'Submitted'>(
     () => {
@@ -194,7 +213,7 @@ export function LecturesView({
     } else {
       setSelectedCourseCode(null);
     }
-  }, [initialCourseCode]);
+  }, [initialCourseCode, highlightedLecture?.nonce]);
 
   const selectedCourse = useMemo(
     () =>
@@ -211,6 +230,44 @@ export function LecturesView({
         : [],
     [selectedCourseCode]
   );
+
+  const highlightedLectureId = useMemo(() => {
+    if (
+      !highlightedLecture ||
+      !selectedCourseCode ||
+      highlightedLecture.courseCode.toUpperCase() !==
+        selectedCourseCode.toUpperCase() ||
+      courseLectures.length === 0
+    ) {
+      return null;
+    }
+    const dayLower = highlightedLecture.day.toLowerCase();
+    const startLower = highlightedLecture.startTime.toLowerCase();
+    const exactMatch = courseLectures.find(
+      (lec) =>
+        lec.week.toLowerCase().includes(dayLower) &&
+        lec.week.toLowerCase().includes(startLower)
+    );
+    if (exactMatch) return exactMatch.id;
+
+    const dayMatch = courseLectures.find((lec) =>
+      lec.week.toLowerCase().includes(dayLower)
+    );
+    if (dayMatch) return dayMatch.id;
+
+    return courseLectures[courseLectures.length - 1].id;
+  }, [highlightedLecture, selectedCourseCode, courseLectures]);
+
+  useEffect(() => {
+    if (!highlightedLectureId || activeSection !== 'lecture') return;
+    const timer = window.setTimeout(() => {
+      highlightedCardRef.current?.scrollIntoView({
+        behavior: 'smooth',
+        block: 'center',
+      });
+    }, 180);
+    return () => window.clearTimeout(timer);
+  }, [highlightedLectureId, activeSection, highlightedLecture?.nonce]);
 
   const courseAssignments = useMemo(
     () =>
@@ -247,14 +304,6 @@ export function LecturesView({
       }
     : courseExtras?.grade;
 
-  const courseGradeTotal = courseGrade
-    ? courseGrade.quiz +
-      courseGrade.attendance +
-      courseGrade.midterm +
-      courseGrade.cw +
-      courseGrade.hw +
-      courseGrade.finalExam
-    : 0;
   const courseAttendanceLog = courseExtras?.attendanceLog ?? [];
   const attendancePct =
     selectedCourse && selectedCourse.totalCount > 0
@@ -616,23 +665,75 @@ export function LecturesView({
                   <div className="space-y-3.5">
                     {courseLectures.map((lec, idx) => {
                       const isDownloaded = downloadedId === lec.id;
+                      const isHighlighted = lec.id === highlightedLectureId;
                       const isAccent = idx % 2 === 1;
-                      const cardBorder = isAccent
-                        ? 'var(--border-accent-card)'
-                        : 'var(--border-color)';
+                      const cardBorder = isHighlighted
+                        ? isDark
+                          ? '#F5C451'
+                          : '#2563EB'
+                        : isAccent
+                          ? 'var(--border-accent-card)'
+                          : 'var(--border-color)';
 
                       return (
                         <div
                           key={lec.id}
-                          className="rounded-[18px] p-4 space-y-3"
+                          ref={isHighlighted ? highlightedCardRef : undefined}
+                          className="rounded-[18px] p-4 space-y-3 transition-all duration-300"
                           style={{
-                            backgroundColor: isAccent
-                              ? 'var(--bg-card-accent)'
-                              : 'var(--bg-card)',
-                            border: `1px solid ${cardBorder}`,
-                            boxShadow: 'var(--shadow-card)',
+                            backgroundColor: isHighlighted
+                              ? isDark
+                                ? 'rgba(42, 52, 118, 0.96)'
+                                : '#EEF4FF'
+                              : isAccent
+                                ? 'var(--bg-card-accent)'
+                                : 'var(--bg-card)',
+                            border: `${isHighlighted ? '2px' : '1px'} solid ${cardBorder}`,
+                            boxShadow: isHighlighted
+                              ? isDark
+                                ? '0 0 0 3px rgba(245, 196, 81, 0.22), var(--shadow-card)'
+                                : '0 0 0 3px rgba(37, 99, 235, 0.16), var(--shadow-card)'
+                              : 'var(--shadow-card)',
                           }}
                         >
+                          {isHighlighted && highlightedLecture && (
+                            <div
+                              className="flex items-center justify-between gap-2 pb-2"
+                              style={{
+                                borderBottom: `1px solid ${
+                                  isDark
+                                    ? 'rgba(245, 196, 81, 0.25)'
+                                    : 'rgba(37, 99, 235, 0.18)'
+                                }`,
+                              }}
+                            >
+                              <span
+                                className="inline-flex items-center gap-1.5 text-[10.5px] font-sans font-extrabold uppercase tracking-[0.06em]"
+                                style={{
+                                  color: isDark ? '#F5E2AC' : '#1D4ED8',
+                                }}
+                              >
+                                <span
+                                  className="w-2 h-2 rounded-full"
+                                  style={{
+                                    backgroundColor: highlightedLecture.isLive
+                                      ? '#22C55E'
+                                      : isDark
+                                        ? '#F5C451'
+                                        : '#2563EB',
+                                  }}
+                                />
+                                <span>
+                                  {highlightedLecture.isLive
+                                    ? 'In Progress Now'
+                                    : 'Next Lecture'}
+                                </span>
+                              </span>
+                              <span className="text-[10.5px] font-sans font-semibold text-[var(--text-secondary)] tabular-nums truncate">
+                                {highlightedLecture.day} · {highlightedLecture.startTime}
+                              </span>
+                            </div>
+                          )}
                           <div className="flex items-center justify-between gap-3">
                             <div className="min-w-0 flex-1">
                               <p className="text-[11px] font-sans font-semibold text-[var(--text-accent)] tabular-nums">
@@ -1153,111 +1254,181 @@ export function LecturesView({
                     Grade record is not available yet for this course.
                   </div>
                 ) : (
-                  <>
-                    {/* Overall Grade Summary Card */}
-                    <div
-                      className="rounded-[20px] p-4 space-y-3"
-                      style={{
-                        backgroundColor: 'var(--bg-card-accent)',
-                        border: '1px solid var(--border-accent-card)',
-                        boxShadow: 'var(--shadow-card)',
-                      }}
-                    >
-                      <div className="flex items-center justify-between gap-3">
-                        <div>
-                          <p className="text-[11px] font-sans font-semibold text-[var(--text-accent)] uppercase tracking-wider">
-                            Total Course Score
-                          </p>
-                          <div className="mt-1 flex items-baseline gap-1.5 tabular-nums">
-                            <span className="text-[28px] font-sans font-extrabold text-[var(--text-primary)] leading-none">
-                              {courseGradeTotal}
-                            </span>
-                            <span className="text-[13px] font-sans font-semibold text-[var(--text-secondary)]">
-                              / 100
-                            </span>
-                          </div>
-                        </div>
+                  (() => {
+                    const effectiveCourseRow: GpaCourseRow = syncedGpaRow ?? {
+                      id: selectedCourse.code,
+                      code: selectedCourse.code,
+                      title: selectedCourse.title,
+                      doctorName: selectedCourse.instructor,
+                      grade: courseGrade.letter as LetterGrade,
+                      scores: {
+                        quiz: courseGrade.quiz,
+                        attendance: courseGrade.attendance,
+                        midterm: courseGrade.midterm,
+                        cw: courseGrade.cw,
+                        hw: courseGrade.hw,
+                        finalExam: courseGrade.finalExam,
+                      },
+                    };
+                    const courseworkTotal = computeTerm1CourseworkScore(effectiveCourseRow);
+                    const courseworkPct = Math.min(
+                      100,
+                      Math.round((courseworkTotal / 60) * 100)
+                    );
+                    const detailedGroups =
+                      getCourseDetailedAssessments(effectiveCourseRow);
+                    const redLockColor = isDark ? '#F87171' : '#DC2626';
 
+                    return (
+                      <>
+                        {/* Term 1 Coursework Summary Card */}
                         <div
-                          className="min-w-[58px] h-[54px] px-3 rounded-[16px] flex flex-col items-center justify-center shrink-0"
+                          className="rounded-[20px] p-4 space-y-3 text-white"
                           style={{
-                            backgroundColor: 'var(--btn-primary-bg)',
-                            color: 'var(--btn-primary-text)',
+                            background:
+                              'linear-gradient(145deg, #131E44 0%, #1D2B5E 56%, #2C215A 100%)',
+                            border: '1px solid rgba(245, 226, 172, 0.26)',
+                            boxShadow: 'var(--shadow-card)',
                           }}
                         >
-                          <span className="text-[9.5px] font-sans font-bold uppercase tracking-wider opacity-80">
-                            Grade
-                          </span>
-                          <span className="text-[19px] font-sans font-extrabold leading-none">
-                            {courseGrade.letter}
-                          </span>
-                        </div>
-                      </div>
-
-                      <div
-                        className="h-2.5 w-full rounded-full overflow-hidden"
-                        style={{ backgroundColor: 'var(--bg-subcard)' }}
-                      >
-                        <div
-                          className="h-full rounded-full transition-all duration-300"
-                          style={{
-                            width: `${Math.min(100, courseGradeTotal)}%`,
-                            backgroundColor: 'var(--text-accent)',
-                          }}
-                        />
-                      </div>
-                    </div>
-
-                    {/* Component Breakdown List */}
-                    <div
-                      className="rounded-[20px] p-4 space-y-3.5"
-                      style={{
-                        backgroundColor: 'var(--bg-card)',
-                        border: '1px solid var(--border-color)',
-                        boxShadow: 'var(--shadow-card)',
-                      }}
-                    >
-                      {(
-                        [
-                          { label: 'Quizzes', value: courseGrade.quiz, max: 10 },
-                          { label: 'Attendance', value: courseGrade.attendance, max: 10 },
-                          { label: 'Midterm Exam', value: courseGrade.midterm, max: 20 },
-                          { label: 'Classwork (CW)', value: courseGrade.cw, max: 10 },
-                          { label: 'Homework (HW)', value: courseGrade.hw, max: 10 },
-                          { label: 'Final Exam', value: courseGrade.finalExam, max: 40 },
-                        ] as const
-                      ).map((row) => {
-                        const pct = Math.round((row.value / row.max) * 100);
-                        return (
-                          <div key={row.label} className="space-y-1.5">
-                            <div className="flex items-center justify-between text-[12.5px] font-sans">
-                              <span className="font-semibold text-[var(--text-primary)]">
-                                {row.label}
-                              </span>
-                              <span className="font-bold text-[var(--text-accent)] tabular-nums">
-                                {row.value}{' '}
-                                <span className="text-[11px] font-medium text-[var(--text-secondary)]">
-                                  / {row.max}
+                          <div className="flex items-center justify-between gap-3">
+                            <div>
+                              <p
+                                className="text-[10.5px] font-sans font-bold uppercase tracking-wider"
+                                style={{ color: '#F5E2AC' }}
+                              >
+                                Term 1 Coursework
+                              </p>
+                              <div className="mt-1 flex items-baseline gap-1.5 tabular-nums">
+                                <span className="text-[30px] font-serif font-extrabold text-white leading-none">
+                                  {courseworkTotal}
                                 </span>
-                              </span>
+                                <span className="text-[13px] font-sans font-semibold text-white/70">
+                                  / 60
+                                </span>
+                              </div>
                             </div>
-                            <div
-                              className="h-2 w-full rounded-full overflow-hidden"
-                              style={{ backgroundColor: 'var(--bg-subcard)' }}
+
+                            <span
+                              className="px-2.5 py-1 rounded-[10px] text-[12px] font-sans font-extrabold tabular-nums"
+                              style={{
+                                backgroundColor: 'rgba(52, 211, 153, 0.16)',
+                                color: '#6EE7B7',
+                              }}
                             >
-                              <div
-                                className="h-full rounded-full"
-                                style={{
-                                  width: `${Math.min(100, pct)}%`,
-                                  backgroundColor: 'var(--btn-primary-bg)',
-                                }}
-                              />
-                            </div>
+                              {courseworkPct}%
+                            </span>
                           </div>
-                        );
-                      })}
-                    </div>
-                  </>
+
+                          <div
+                            className="h-2 w-full rounded-full overflow-hidden"
+                            style={{ backgroundColor: 'rgba(255, 255, 255, 0.14)' }}
+                          >
+                            <div
+                              className="h-full rounded-full transition-all duration-300"
+                              style={{
+                                width: `${courseworkPct}%`,
+                                background:
+                                  'linear-gradient(90deg, #E5C169 0%, #F5E2AC 100%)',
+                              }}
+                            />
+                          </div>
+                        </div>
+
+                        {/* Itemized Per-Course Distribution */}
+                        <div className="space-y-3">
+                          {detailedGroups.map((group) => (
+                            <div
+                              key={group.key}
+                              className="rounded-[18px] p-4 space-y-3"
+                              style={{
+                                backgroundColor: 'var(--bg-card)',
+                                border: '1px solid var(--border-color)',
+                                boxShadow: 'var(--shadow-card)',
+                              }}
+                            >
+                              <div className="flex items-center justify-between gap-2">
+                                <span className="text-[13.5px] font-sans font-bold text-[var(--text-primary)]">
+                                  {group.title}
+                                </span>
+                                <span className="text-[13.5px] font-sans font-extrabold text-[var(--text-accent)] tabular-nums">
+                                  {group.earned}{' '}
+                                  <span className="text-[11px] font-semibold text-[var(--text-secondary)]">
+                                    / {group.max}
+                                  </span>
+                                </span>
+                              </div>
+
+                              <div className="space-y-2.5">
+                                {group.items.map((item) => {
+                                  const pct = Math.min(
+                                    100,
+                                    Math.round((item.score / item.max) * 100)
+                                  );
+                                  return (
+                                    <div key={item.id} className="space-y-1">
+                                      <div className="flex items-center justify-between text-[12px] font-sans">
+                                        <span className="font-medium text-[var(--text-secondary)]">
+                                          {item.label}
+                                        </span>
+                                        <span className="font-bold text-[var(--text-primary)] tabular-nums">
+                                          {item.score} / {item.max}
+                                        </span>
+                                      </div>
+                                      <div
+                                        className="h-1.5 w-full rounded-full overflow-hidden"
+                                        style={{ backgroundColor: 'var(--bg-subcard)' }}
+                                      >
+                                        <div
+                                          className="h-full rounded-full"
+                                          style={{
+                                            width: `${pct}%`,
+                                            backgroundColor: 'var(--btn-primary-bg)',
+                                          }}
+                                        />
+                                      </div>
+                                    </div>
+                                  );
+                                })}
+                              </div>
+                            </div>
+                          ))}
+
+                          {/* Locked Final Exam (/ 40) */}
+                          <div
+                            className="rounded-[18px] p-4 flex items-center justify-between gap-3"
+                            style={{
+                              backgroundColor: 'var(--bg-card)',
+                              border: isDark
+                                ? '1px solid rgba(239, 68, 68, 0.28)'
+                                : '1px solid rgba(220, 38, 38, 0.22)',
+                            }}
+                          >
+                            <div className="flex items-center gap-2.5">
+                              <Lock
+                                className="w-4 h-4 shrink-0"
+                                style={{ color: redLockColor }}
+                              />
+                              <div>
+                                <p className="text-[13px] font-sans font-bold text-[var(--text-primary)]">
+                                  Final Exam
+                                </p>
+                                <p
+                                  className="text-[11px] font-sans font-bold"
+                                  style={{ color: redLockColor }}
+                                >
+                                  Locked · Term 1
+                                </p>
+                              </div>
+                            </div>
+                            <span className="text-[13px] font-sans font-extrabold text-[var(--text-secondary)] tabular-nums">
+                              — / 40
+                            </span>
+                          </div>
+                        </div>
+                      </>
+                    );
+                  })()
                 )}
               </section>
             )}

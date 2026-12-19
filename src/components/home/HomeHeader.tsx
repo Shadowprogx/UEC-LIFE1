@@ -38,35 +38,35 @@ export const HomeHeader = memo(function HomeHeader({
           : 'linear-gradient(180deg, #1D1E44 0%, #1D1E44 52%, rgba(29, 30, 68, 0.48) 78%, rgba(29, 30, 68, 0) 100%)',
       }}
     >
-      {/* Feathered University Campus Photo */}
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 pointer-events-none"
-        style={{
-          maskImage:
-            'linear-gradient(to bottom, rgba(0,0,0,0.06) 0%, rgba(0,0,0,0.55) 16%, rgba(0,0,0,1) 30%, rgba(0,0,0,1) 70%, rgba(0,0,0,0) 100%)',
-          WebkitMaskImage:
-            'linear-gradient(to bottom, rgba(0,0,0,0.06) 0%, rgba(0,0,0,0.55) 16%, rgba(0,0,0,1) 30%, rgba(0,0,0,1) 70%, rgba(0,0,0,0) 100%)',
-        }}
-      >
+      {/* Campus Photo with Smooth Gradient Vignette (No Nested GPU Mask Passes) */}
+      <div aria-hidden="true" className="absolute inset-0 pointer-events-none select-none">
+        <img
+          src="/assets/aistudio/hero-2_2b4723cb.webp"
+          alt="University of East Capital campus building"
+          loading="eager"
+          decoding="async"
+          draggable={false}
+          referrerPolicy="no-referrer"
+          className="w-full h-full object-cover object-[58%_48%]"
+        />
+        {/* Left & Right Atmospheric Edge Feathering */}
         <div
-          className="w-full h-full"
+          className="absolute inset-0"
           style={{
-            maskImage:
-              'linear-gradient(to right, rgba(0,0,0,0) 0%, rgba(0,0,0,0.22) 18%, rgba(0,0,0,1) 40%, rgba(0,0,0,1) 91%, rgba(0,0,0,0) 100%)',
-            WebkitMaskImage:
-              'linear-gradient(to right, rgba(0,0,0,0) 0%, rgba(0,0,0,0.22) 18%, rgba(0,0,0,1) 40%, rgba(0,0,0,1) 91%, rgba(0,0,0,0) 100%)',
+            background: isDark
+              ? 'linear-gradient(90deg, rgba(11, 16, 48, 0.94) 0%, rgba(13, 18, 54, 0.64) 28%, rgba(13, 18, 54, 0.16) 58%, rgba(13, 18, 54, 0.24) 84%, rgba(11, 16, 48, 0.88) 100%)'
+              : 'linear-gradient(90deg, rgba(29, 30, 68, 0.92) 0%, rgba(29, 30, 68, 0.60) 28%, rgba(29, 30, 68, 0.14) 58%, rgba(29, 30, 68, 0.22) 84%, rgba(29, 30, 68, 0.86) 100%)',
           }}
-        >
-          <img
-            src="/assets/aistudio/hero-2_2b4723cb.webp"
-            alt="University of East Capital campus building"
-            loading="eager"
-            decoding="async"
-            referrerPolicy="no-referrer"
-            className="w-full h-full object-cover object-[58%_48%]"
-          />
-        </div>
+        />
+        {/* Top & Bottom Seamless Dissolve into Dashboard Canvas */}
+        <div
+          className="absolute inset-0"
+          style={{
+            background: isDark
+              ? 'linear-gradient(180deg, rgba(11, 16, 48, 0.84) 0%, rgba(11, 16, 48, 0.22) 26%, rgba(11, 16, 48, 0.08) 60%, rgba(13, 18, 56, 0.92) 92%, #0D1238 100%)'
+              : 'linear-gradient(180deg, rgba(29, 30, 68, 0.82) 0%, rgba(29, 30, 68, 0.20) 26%, rgba(29, 30, 68, 0.06) 60%, rgba(239, 229, 206, 0.82) 92%, #EFE5CE 100%)',
+          }}
+        />
       </div>
 
       {/* Top Row: Compact UEC Logo on left, Student Info + Avatar + Bell on right */}
@@ -74,7 +74,10 @@ export const HomeHeader = memo(function HomeHeader({
         <UecLogo size="sm" />
 
         <div className="flex items-center gap-2.5">
-          <div className="text-right leading-[1.22] font-sans drop-shadow-[0_1px_4px_rgba(0,0,0,0.55)]">
+          <div
+            className="text-right leading-[1.22] font-sans"
+            style={{ textShadow: '0 1px 4px rgba(0, 0, 0, 0.62)' }}
+          >
             <div className="text-[10.5px] font-semibold text-white/95">
               <span className="text-white/75 font-medium">Name: </span>
               {profile.name}
@@ -146,7 +149,7 @@ export const HomeHeader = memo(function HomeHeader({
             type="button"
             onClick={onOpenNotifications}
             aria-label="Gmail Announcements"
-            className="relative min-w-[34px] min-h-[38px] flex items-center justify-center text-white/90 hover:text-white transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#DFD0B8] rounded-lg drop-shadow-[0_1px_4px_rgba(0,0,0,0.55)]"
+            className="relative min-w-[34px] min-h-[38px] flex items-center justify-center text-white/90 hover:text-white transition-colors cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-[#DFD0B8] rounded-lg"
           >
             <Bell className="w-[20px] h-[20px]" strokeWidth={1.85} />
             {unreadCount > 0 && (
@@ -163,8 +166,11 @@ export const HomeHeader = memo(function HomeHeader({
       <div className="relative z-20 flex items-end justify-between gap-2 flex-1 px-4 pb-3">
         <div className="flex flex-col justify-center max-w-[185px]">
           <h1
-            className="font-serif font-extrabold text-[clamp(20px,3dvh,25px)] leading-[1.06] tracking-[-0.01em] drop-shadow-[0_2px_8px_rgba(0,0,0,0.55)]"
-            style={{ color: isDark ? '#F5E2AC' : '#F3E3C3' }}
+            className="font-serif font-extrabold text-[clamp(20px,3dvh,25px)] leading-[1.06] tracking-[-0.01em]"
+            style={{
+              color: isDark ? '#F5E2AC' : '#F3E3C3',
+              textShadow: '0 2px 8px rgba(0, 0, 0, 0.65)',
+            }}
           >
             Discover,
             <br />
@@ -173,7 +179,10 @@ export const HomeHeader = memo(function HomeHeader({
             Learn
           </h1>
 
-          <p className="mt-1.5 text-[10.5px] font-sans font-medium text-white/95 drop-shadow-[0_1px_5px_rgba(0,0,0,0.55)]">
+          <p
+            className="mt-1.5 text-[10.5px] font-sans font-medium text-white/95"
+            style={{ textShadow: '0 1px 5px rgba(0, 0, 0, 0.65)' }}
+          >
             Your Campus in Your Pocket
           </p>
         </div>
@@ -183,8 +192,8 @@ export const HomeHeader = memo(function HomeHeader({
           className="flex items-center gap-1.5 rounded-[12px] px-2 py-1.5 shrink-0"
           style={{
             backgroundColor: isDark
-              ? 'rgba(18, 22, 58, 0.88)'
-              : 'rgba(29, 30, 68, 0.90)',
+              ? 'rgba(18, 22, 58, 0.90)'
+              : 'rgba(29, 30, 68, 0.92)',
             border: '1px solid rgba(245, 226, 172, 0.30)',
             boxShadow: '0 4px 14px rgba(0, 0, 0, 0.28)',
           }}
@@ -193,7 +202,8 @@ export const HomeHeader = memo(function HomeHeader({
             src="/assets/aistudio/IMG_357a61b9-4c94-46a2-a998-b9a5eb030ccb_41aee01e.png"
             alt="UEC Computer Science & AI Logo"
             decoding="async"
-            className="w-[32px] h-[32px] object-contain shrink-0 drop-shadow-[0_2px_5px_rgba(0,0,0,0.35)]"
+            draggable={false}
+            className="w-[32px] h-[32px] object-contain shrink-0"
           />
           <div className="leading-[1.12] text-left">
             <div className="text-[10px] font-sans font-bold tracking-[0.01em] text-white">

@@ -58,11 +58,10 @@ export const AppSelect = memo(function AppSelect({
         style={
           isGlass
             ? {
-                backgroundColor: 'rgba(255, 255, 255, 0.08)',
+                backgroundColor: 'rgba(20, 24, 62, 0.78)',
                 border: open
                   ? '1px solid rgba(250, 238, 190, 0.48)'
                   : '1px solid rgba(255, 255, 255, 0.22)',
-                backdropFilter: 'blur(6px)',
               }
             : {
                 backgroundColor: 'var(--bg-input)',

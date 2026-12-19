@@ -14,6 +14,7 @@ import {
   XCircle,
 } from 'lucide-react';
 import { ScheduleSession } from '../../data/campusData';
+import { getSafeExternalUrl } from '../../utils/safeValidation';
 
 export interface QrScannerViewProps {
   studentId: string;
@@ -49,8 +50,8 @@ function findMatchingSession(
   });
 }
 
-function isUrl(text: string): boolean {
-  return /^https?:\/\//i.test(text);
+function resolveSafeQrLink(text: string): string | null {
+  return getSafeExternalUrl(text);
 }
 
 export function QrScannerView({
@@ -471,21 +472,26 @@ export function QrScannerView({
                       <Copy className="w-4 h-4" />
                     )}
                   </button>
-                  {isUrl(lastScan.rawValue) && (
-                    <a
-                      href={lastScan.rawValue}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label="Open scanned link"
-                      className="w-9 h-9 rounded-lg flex items-center justify-center"
-                      style={{
-                        backgroundColor: 'var(--btn-primary-bg)',
-                        color: 'var(--btn-primary-text)',
-                      }}
-                    >
-                      <ExternalLink className="w-4 h-4" />
-                    </a>
-                  )}
+                  {(() => {
+                    const safeHref = resolveSafeQrLink(lastScan.rawValue);
+                    if (!safeHref) return null;
+                    return (
+                      <a
+                        href={safeHref}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        referrerPolicy="no-referrer"
+                        aria-label="Open scanned link"
+                        className="w-9 h-9 rounded-lg flex items-center justify-center"
+                        style={{
+                          backgroundColor: 'var(--btn-primary-bg)',
+                          color: 'var(--btn-primary-text)',
+                        }}
+                      >
+                        <ExternalLink className="w-4 h-4" />
+                      </a>
+                    );
+                  })()}
                 </div>
               </div>
             )}

@@ -1,13 +1,15 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   ArrowLeft,
   Award,
-  ChevronDown,
-  ChevronUp,
+  BookOpenCheck,
+  ChevronRight,
+  FileSpreadsheet,
   GraduationCap,
+  Lock,
+  Sun,
 } from 'lucide-react';
 import { useTheme } from '../context/ThemeContext';
-
 import {
   computeSemesterStats,
   computeTotalScore,
@@ -18,6 +20,15 @@ import {
   LetterGrade,
   scoreToLetterGrade,
 } from '../data/gpaData';
+import {
+  computeTerm1CourseworkScore,
+  getCourseGradePolicy,
+} from '../data/studentPortalServicesData';
+import { CourseGradeDetailView } from './grades/CourseGradeDetailView';
+import {
+  LockedPortalSubView,
+  MidtermResultsSubView,
+} from './grades/AcademicPortalSubViews';
 
 export type { CourseScoreBreakdown, GpaCourseRow, LetterGrade };
 export {
@@ -28,48 +39,231 @@ export {
   scoreToLetterGrade,
 };
 
-interface ScoreFieldConfig {
-  key: keyof CourseScoreBreakdown;
-  label: string;
-  source: string;
-  max: number;
+type GradesSubPage =
+  | { type: 'overview' }
+  | { type: 'course'; courseId: string }
+  | { type: 'midterm-results' }
+  | { type: 'final-results' }
+  | { type: 'summer-results' }
+  | { type: 'registration' }
+  | { type: 'appeal' };
+
+function getPerformanceColor(pct: number, isDark: boolean) {
+  if (pct >= 85) {
+    return isDark
+      ? {
+          bar: '#34D399',
+          text: '#6EE7B7',
+          bg: 'rgba(52, 211, 153, 0.14)',
+        }
+      : {
+          bar: '#0F8A7B',
+          text: '#0C6E62',
+          bg: 'rgba(15, 138, 123, 0.12)',
+        };
+  }
+  if (pct >= 75) {
+    return isDark
+      ? {
+          bar: '#60A5FA',
+          text: '#93C5FD',
+          bg: 'rgba(96, 165, 250, 0.15)',
+        }
+      : {
+          bar: '#2563EB',
+          text: '#1D4ED8',
+          bg: 'rgba(37, 99, 235, 0.11)',
+        };
+  }
+  return isDark
+    ? {
+        bar: '#FBBF24',
+        text: '#FDE68A',
+        bg: 'rgba(251, 191, 36, 0.15)',
+      }
+    : {
+        bar: '#D97706',
+        text: '#B45309',
+        bg: 'rgba(217, 119, 6, 0.12)',
+      };
 }
 
-const SCORE_FIELDS: ScoreFieldConfig[] = [
-  { key: 'quiz', label: 'Quizzes', source: 'TA', max: 10 },
-  { key: 'hw', label: 'Assignments', source: 'TA', max: 10 },
-  { key: 'cw', label: 'Classwork (CW)', source: 'TA', max: 10 },
-  { key: 'attendance', label: 'Attendance', source: 'Dr. & TA', max: 10 },
-  { key: 'midterm', label: 'Midterm Exam', source: 'Doctor', max: 20 },
-  { key: 'finalExam', label: 'Final Exam', source: 'Doctor', max: 40 },
-];
-
-
-function getStandingLabel(gpa: number): string {
-  if (gpa >= 3.7) return "Dean's Honors";
-  if (gpa >= 3.3) return 'Very Good';
-  if (gpa >= 2.7) return 'Good Standing';
-  if (gpa >= 2.0) return 'Satisfactory';
-  return 'Academic Warning';
+function getStandingFromPct(pct: number): string {
+  if (pct >= 90) return 'Excellent';
+  if (pct >= 82) return 'Very Good';
+  if (pct >= 72) return 'Good Standing';
+  return 'In Progress';
 }
 
 interface GpaCalculatorViewProps {
   courses: GpaCourseRow[];
   onBack: () => void;
+  studentName?: string;
+  studentId?: string;
+  studentEmail?: string;
+  studentGroup?: string;
 }
 
-export function GpaCalculatorView({ courses, onBack }: GpaCalculatorViewProps) {
+export function GpaCalculatorView({
+  courses,
+  onBack,
+  studentName = 'Shady Walid Taha Ahmed',
+  studentId = '26100101',
+}: GpaCalculatorViewProps) {
   const { isDark } = useTheme();
-  const [collapsedIds, setCollapsedIds] = useState<Record<string, boolean>>({});
+  const [subPage, setSubPage] = useState<GradesSubPage>({ type: 'overview' });
 
-  const { totalPoints, gpa, avgScore } = useMemo(
-    () => computeSemesterStats(courses),
-    [courses]
-  );
+  const term1Stats = useMemo(() => {
+    if (courses.length === 0) {
+      return { avgCoursework: 0, avgCourseworkPct: 0, avgMidterm: 0 };
+    }
+    const totalCw = courses.reduce(
+      (sum, c) => sum + computeTerm1CourseworkScore(c),
+      0
+    );
+    const totalMidterm = courses.reduce((sum, c) => sum + c.scores.midterm, 0);
+    const avgCoursework = totalCw / courses.length;
+    const avgCourseworkPct = (avgCoursework / 60) * 100;
+    const avgMidterm = totalMidterm / courses.length;
+    return { avgCoursework, avgCourseworkPct, avgMidterm };
+  }, [courses]);
 
-  const toggleCourseCollapsed = (id: string) => {
-    setCollapsedIds((prev) => ({ ...prev, [id]: !prev[id] }));
-  };
+  useEffect(() => {
+    window.scrollTo({ top: 0, behavior: 'instant' as ScrollBehavior });
+  }, [subPage]);
+
+  const goToOverview = () => setSubPage({ type: 'overview' });
+
+  if (subPage.type === 'course') {
+    const selectedCourse = courses.find((c) => c.id === subPage.courseId);
+    if (selectedCourse) {
+      return (
+        <div className="uec-page-forward w-full">
+          <CourseGradeDetailView
+            course={selectedCourse}
+            onBack={goToOverview}
+          />
+        </div>
+      );
+    }
+  }
+
+  if (subPage.type === 'midterm-results') {
+    return (
+      <div className="uec-page-forward w-full">
+        <MidtermResultsSubView
+          studentName={studentName}
+          studentId={studentId}
+          courses={courses}
+          onBack={goToOverview}
+        />
+      </div>
+    );
+  }
+
+  if (subPage.type === 'final-results') {
+    return (
+      <div className="uec-page-forward w-full">
+        <LockedPortalSubView
+          title="Final Results"
+          statusLabel="Locked · Term 1"
+          onBack={goToOverview}
+        />
+      </div>
+    );
+  }
+
+  if (subPage.type === 'summer-results') {
+    return (
+      <div className="uec-page-forward w-full">
+        <LockedPortalSubView
+          title="Summer Results"
+          statusLabel="Locked · Term 1"
+          onBack={goToOverview}
+        />
+      </div>
+    );
+  }
+
+  if (subPage.type === 'registration') {
+    return (
+      <div className="uec-page-forward w-full">
+        <LockedPortalSubView
+          title="Registration"
+          statusLabel="Locked · Term 1"
+          onBack={goToOverview}
+        />
+      </div>
+    );
+  }
+
+  if (subPage.type === 'appeal') {
+    return (
+      <div className="uec-page-forward w-full">
+        <LockedPortalSubView
+          title="Submit Appeal"
+          statusLabel="Appeals Closed"
+          onBack={goToOverview}
+        />
+      </div>
+    );
+  }
+
+  const redLockColor = isDark ? '#F87171' : '#DC2626';
+
+  const portalGridCards: Array<{
+    id: 'midterm-results' | 'final-results' | 'summer-results' | 'registration';
+    title: string;
+    icon: typeof FileSpreadsheet;
+    iconColor: string;
+    iconBg: string;
+    iconBorder: string;
+    locked?: boolean;
+  }> = [
+    {
+      id: 'midterm-results',
+      title: 'Midterm Results',
+      icon: FileSpreadsheet,
+      iconColor: isDark ? '#FDE68A' : '#9A6708',
+      iconBg: isDark ? 'rgba(245, 196, 81, 0.15)' : 'rgba(197, 139, 23, 0.12)',
+      iconBorder: isDark
+        ? 'rgba(245, 196, 81, 0.30)'
+        : 'rgba(197, 139, 23, 0.26)',
+    },
+    {
+      id: 'final-results',
+      title: 'Final Results',
+      icon: Award,
+      iconColor: isDark ? '#93C5FD' : '#1D4ED8',
+      iconBg: isDark ? 'rgba(96, 165, 250, 0.14)' : 'rgba(37, 99, 235, 0.10)',
+      iconBorder: isDark
+        ? 'rgba(96, 165, 250, 0.28)'
+        : 'rgba(37, 99, 235, 0.22)',
+      locked: true,
+    },
+    {
+      id: 'summer-results',
+      title: 'Summer Results',
+      icon: Sun,
+      iconColor: isDark ? '#FDBA74' : '#C2410C',
+      iconBg: isDark ? 'rgba(251, 146, 60, 0.15)' : 'rgba(234, 88, 12, 0.10)',
+      iconBorder: isDark
+        ? 'rgba(251, 146, 60, 0.28)'
+        : 'rgba(234, 88, 12, 0.22)',
+      locked: true,
+    },
+    {
+      id: 'registration',
+      title: 'Registration',
+      icon: BookOpenCheck,
+      iconColor: isDark ? '#6EE7B7' : '#0F766E',
+      iconBg: isDark ? 'rgba(52, 211, 153, 0.14)' : 'rgba(13, 148, 136, 0.11)',
+      iconBorder: isDark
+        ? 'rgba(52, 211, 153, 0.28)'
+        : 'rgba(13, 148, 136, 0.22)',
+      locked: true,
+    },
+  ];
 
   return (
     <div
@@ -90,280 +284,314 @@ export function GpaCalculatorView({ courses, onBack }: GpaCalculatorViewProps) {
           >
             <ArrowLeft className="w-5 h-5" />
           </button>
-          <div className="min-w-0">
-            <h1 className="font-serif font-bold text-[20px] text-[var(--text-primary)] leading-tight truncate">
-              GPA &amp; Grades
-            </h1>
-          </div>
+          <h1 className="font-serif font-bold text-[21px] text-[var(--text-primary)] leading-tight truncate">
+            Grades
+          </h1>
         </div>
+        <span className="text-[11.5px] font-sans font-bold text-[var(--text-accent)] shrink-0">
+          Term 1 · Fall 2026
+        </span>
       </div>
 
-      <div className="px-5 space-y-4">
-        {/* Official GPA Summary Hero Card */}
+      <div className="px-5 space-y-5">
+        {/* 1. Navy & Gold Term 1 Coursework Hero Card */}
         <section
-          aria-label="Official Semester GPA"
-          className="rounded-[22px] p-4 space-y-3.5"
+          aria-label="Term 1 Coursework Summary"
+          className="rounded-[22px] p-5 space-y-4 text-white"
           style={{
-            background: isDark
-              ? 'linear-gradient(145deg, rgba(35, 43, 102, 0.94) 0%, rgba(54, 34, 96, 0.94) 100%)'
-              : 'var(--bg-card)',
-            border: isDark
-              ? '1px solid rgba(245, 226, 172, 0.28)'
-              : '1px solid var(--border-color)',
-            boxShadow: 'var(--shadow-card)',
+            background:
+              'linear-gradient(145deg, #131E44 0%, #1D2B5E 56%, #2C215A 100%)',
+            border: '1px solid rgba(245, 226, 172, 0.26)',
+            boxShadow: '0 10px 26px rgba(15, 23, 56, 0.22)',
           }}
         >
           <div className="flex items-start justify-between gap-3">
             <div>
-              <p className="text-[11px] font-sans font-bold tracking-[0.07em] uppercase text-[var(--text-accent-muted)] flex items-center gap-1.5">
-                <GraduationCap className="w-3.5 h-3.5 text-[var(--text-accent)]" />
-                <span>Cumulative GPA</span>
+              <p
+                className="text-[11px] font-sans font-bold tracking-[0.08em] uppercase flex items-center gap-1.5"
+                style={{ color: '#F5E2AC' }}
+              >
+                <GraduationCap className="w-3.5 h-3.5" />
+                <span>Term 1 Average</span>
               </p>
-              <div className="mt-1 flex items-baseline gap-1.5">
-                <span className="font-serif font-extrabold text-[34px] leading-none text-[var(--text-primary)] tabular-nums">
-                  {gpa.toFixed(2)}
+              <div className="mt-1.5 flex items-baseline gap-1.5 tabular-nums">
+                <span className="font-serif font-extrabold text-[38px] leading-none text-white">
+                  {term1Stats.avgCoursework.toFixed(1)}
                 </span>
-                <span className="text-[12.5px] font-sans font-semibold text-[var(--text-secondary)]">
-                  / 4.00
+                <span className="text-[14px] font-sans font-semibold text-white/70">
+                  / 60
                 </span>
               </div>
             </div>
 
             <span
-              className="px-3 py-1 rounded-full text-[11px] font-sans font-semibold shrink-0"
-              style={{
-                backgroundColor: 'var(--status-bg)',
-                border: '1px solid var(--status-border)',
-                color: 'var(--status-text)',
-              }}
+              className="text-[11.5px] font-sans font-bold shrink-0 pt-0.5"
+              style={{ color: '#6EE7B7' }}
             >
-              {getStandingLabel(gpa)}
+              {getStandingFromPct(term1Stats.avgCourseworkPct)}
             </span>
           </div>
 
-          <div className="grid grid-cols-3 gap-2">
+          {/* Slim Gold Progress Rail */}
+          <div
+            className="h-1.5 w-full rounded-full overflow-hidden"
+            style={{ backgroundColor: 'rgba(255, 255, 255, 0.14)' }}
+          >
             <div
-              className="rounded-[12px] px-2.5 py-2"
+              className="h-full rounded-full transition-all duration-300"
               style={{
-                backgroundColor: 'var(--bg-subcard)',
-                border: '1px solid var(--border-color)',
+                width: `${Math.min(100, term1Stats.avgCourseworkPct)}%`,
+                background: 'linear-gradient(90deg, #E5C169 0%, #F5E2AC 100%)',
               }}
-            >
-              <p className="text-[10px] font-sans text-[var(--text-secondary)]">Courses</p>
-              <p className="text-[14px] font-sans font-bold text-[var(--text-primary)] tabular-nums">
+            />
+          </div>
+
+          {/* Clean Hairline-Separated Metrics */}
+          <div
+            className="pt-3.5 grid grid-cols-3 tabular-nums"
+            style={{ borderTop: '1px solid rgba(255, 255, 255, 0.12)' }}
+          >
+            <div>
+              <p className="text-[10.5px] font-sans font-semibold text-white/65">
+                Courses
+              </p>
+              <p className="text-[16px] font-sans font-extrabold text-white mt-0.5">
                 {courses.length}
               </p>
             </div>
             <div
-              className="rounded-[12px] px-2.5 py-2"
-              style={{
-                backgroundColor: 'var(--bg-subcard)',
-                border: '1px solid var(--border-color)',
-              }}
+              className="pl-3.5"
+              style={{ borderLeft: '1px solid rgba(255, 255, 255, 0.12)' }}
             >
-              <p className="text-[10px] font-sans text-[var(--text-secondary)]">Avg Score</p>
-              <p className="text-[14px] font-sans font-bold text-[var(--text-primary)] tabular-nums">
-                {avgScore.toFixed(1)}%
+              <p className="text-[10.5px] font-sans font-semibold text-white/65">
+                Midterm Avg
+              </p>
+              <p
+                className="text-[16px] font-sans font-extrabold mt-0.5"
+                style={{ color: '#F5E2AC' }}
+              >
+                {term1Stats.avgMidterm.toFixed(1)}
+                <span className="text-[11px] font-semibold text-white/60">
+                  /20
+                </span>
               </p>
             </div>
             <div
-              className="rounded-[12px] px-2.5 py-2"
-              style={{
-                backgroundColor: 'var(--bg-subcard)',
-                border: '1px solid var(--border-color)',
-              }}
+              className="pl-3.5"
+              style={{ borderLeft: '1px solid rgba(255, 255, 255, 0.12)' }}
             >
-              <p className="text-[10px] font-sans text-[var(--text-secondary)]">Points</p>
-              <p className="text-[14px] font-sans font-bold text-[var(--text-accent)] tabular-nums">
-                {totalPoints.toFixed(1)}
+              <p className="text-[10.5px] font-sans font-semibold text-white/65">
+                Finals
+              </p>
+              <p className="text-[13.5px] font-sans font-bold text-[#FCA5A5] mt-1 inline-flex items-center gap-1">
+                <Lock className="w-3.5 h-3.5 text-[#F87171]" />
+                <span>Locked</span>
               </p>
             </div>
           </div>
         </section>
 
-        {/* Recorded Courses Section Heading */}
-        <div className="flex items-center justify-between">
-          <h2 className="text-[12px] font-sans font-bold uppercase tracking-[0.06em] text-[var(--text-accent-muted)] flex items-center gap-1.5">
-            <Award className="w-3.5 h-3.5 text-[var(--text-accent)]" />
-            <span>Official Course Grades</span>
-          </h2>
-          <span className="text-[11px] font-sans font-semibold text-[var(--text-secondary)]">
-            Semester 1
-          </span>
-        </div>
+        {/* 2. Course Grades List (Each Row Opens Detailed Per-Item Page) */}
+        <section aria-label="Courses" className="space-y-2.5">
+          <div className="flex items-center justify-between px-0.5">
+            <h2 className="text-[11.5px] font-sans font-bold uppercase tracking-[0.07em] text-[var(--text-accent-muted)]">
+              Courses
+            </h2>
+            <span className="text-[11px] font-sans font-semibold text-[var(--text-secondary)] tabular-nums">
+              Out of 60 · Term 1
+            </span>
+          </div>
 
-        {/* All Course Official Grade Cards */}
-        <div className="space-y-3.5">
-          {courses.map((course, idx) => {
-            const isAccent = idx % 2 === 1;
-            const pts = GRADE_POINTS[course.grade];
-            const totalScore = computeTotalScore(course.scores);
-            const isCollapsed = !!collapsedIds[course.id];
-            const cardBorder = isAccent
-              ? 'var(--border-accent-card)'
-              : 'var(--border-color)';
+          <div
+            className="rounded-[20px] overflow-hidden"
+            style={{
+              backgroundColor: 'var(--bg-card)',
+              border: '1px solid var(--border-color)',
+              boxShadow: 'var(--shadow-card)',
+            }}
+          >
+            {courses.map((course, idx) => {
+              const cwTotal = computeTerm1CourseworkScore(course);
+              const cwPct = Math.min(100, Math.round((cwTotal / 60) * 100));
+              const perf = getPerformanceColor(cwPct, isDark);
+              const policy = getCourseGradePolicy(course.code);
+              const isLast = idx === courses.length - 1;
 
-            return (
-              <div
-                key={course.id}
-                className="rounded-[18px] p-4 space-y-3"
-                style={{
-                  backgroundColor: isAccent ? 'var(--bg-card-accent)' : 'var(--bg-card)',
-                  border: `1px solid ${cardBorder}`,
-                  boxShadow: 'var(--shadow-card)',
-                }}
-              >
-                {/* Course Top Row */}
+              return (
                 <button
+                  key={course.id}
                   type="button"
-                  onClick={() => toggleCourseCollapsed(course.id)}
-                  className="w-full text-left flex items-start justify-between gap-2.5 cursor-pointer"
+                  onClick={() =>
+                    setSubPage({ type: 'course', courseId: course.id })
+                  }
+                  className="w-full min-h-[78px] px-4 py-3.5 text-left transition-colors active:opacity-80 cursor-pointer block"
+                  style={
+                    !isLast
+                      ? { borderBottom: '1px solid var(--border-color)' }
+                      : undefined
+                  }
                 >
-                  <div className="min-w-0 flex-1 space-y-1">
-                    <div className="flex items-center gap-2 flex-wrap">
-                      <span
-                        className="px-2 py-0.5 rounded-[7px] text-[10.5px] font-sans font-bold shrink-0"
-                        style={{
-                          backgroundColor: 'var(--bg-subcard)',
-                          border: `1px solid ${cardBorder}`,
-                          color: 'var(--text-accent)',
-                        }}
-                      >
-                        {course.code}
-                      </span>
-                      <span className="text-[11px] font-sans font-semibold text-[var(--text-secondary)] tabular-nums">
-                        {totalScore} / 100 • {pts.toFixed(1)} pts
-                      </span>
+                  <div className="flex items-center justify-between gap-3">
+                    <div className="min-w-0 flex-1">
+                      <h3 className="text-[14.5px] font-sans font-bold text-[var(--text-primary)] leading-snug truncate">
+                        {course.title}
+                      </h3>
+                      <p className="text-[11.5px] font-sans text-[var(--text-secondary)] truncate mt-0.5 tabular-nums">
+                        {course.code} · Mid {course.scores.midterm}/20
+                        {policy.projectMax > 0
+                          ? ` · Project /${policy.projectMax}`
+                          : ` · CW /${policy.classworkMax}`}
+                      </p>
                     </div>
 
-                    <h3 className="text-[14.5px] font-sans font-bold text-[var(--text-primary)] leading-snug">
-                      {course.title}
-                    </h3>
+                    <div className="flex items-center gap-2.5 shrink-0">
+                      <div className="text-right tabular-nums">
+                        <p className="text-[14px] font-sans font-extrabold text-[var(--text-primary)] leading-none">
+                          {cwTotal}
+                          <span className="text-[11px] font-semibold text-[var(--text-secondary)]">
+                            /60
+                          </span>
+                        </p>
+                        <p
+                          className="text-[10px] font-sans font-semibold mt-1"
+                          style={{ color: redLockColor }}
+                        >
+                          Final Locked
+                        </p>
+                      </div>
 
-                    <p className="text-[11px] font-sans text-[var(--text-secondary)] leading-snug">
-                      {course.doctorName}
-                      {course.taName ? ` • ${course.taName}` : ''}
-                    </p>
+                      <span
+                        className="min-w-[44px] h-[30px] px-2 rounded-[9px] inline-flex items-center justify-center text-[11.5px] font-sans font-extrabold tabular-nums"
+                        style={{
+                          backgroundColor: perf.bg,
+                          color: perf.text,
+                        }}
+                      >
+                        {cwPct}%
+                      </span>
+
+                      <ChevronRight className="w-4 h-4 text-[var(--text-secondary)]" />
+                    </div>
                   </div>
 
-                  <div className="flex items-center gap-1.5 shrink-0">
-                    <span
-                      className="min-w-[40px] h-[34px] px-2.5 rounded-[10px] inline-flex items-center justify-center text-[13px] font-sans font-extrabold tabular-nums"
+                  <div
+                    className="mt-2.5 h-[3.5px] w-full rounded-full overflow-hidden"
+                    style={{
+                      backgroundColor: isDark
+                        ? 'rgba(255, 255, 255, 0.07)'
+                        : 'rgba(29, 30, 58, 0.08)',
+                    }}
+                  >
+                    <div
+                      className="h-full rounded-full"
                       style={{
-                        backgroundColor: 'var(--pill-active-bg)',
-                        color: 'var(--pill-active-text)',
+                        width: `${cwPct}%`,
+                        backgroundColor: perf.bar,
                       }}
-                    >
-                      {course.grade}
-                    </span>
-                    <span className="w-7 h-7 rounded-lg flex items-center justify-center text-[var(--text-secondary)]">
-                      {isCollapsed ? (
-                        <ChevronDown className="w-4 h-4" />
-                      ) : (
-                        <ChevronUp className="w-4 h-4" />
-                      )}
-                    </span>
+                    />
                   </div>
                 </button>
+              );
+            })}
+          </div>
+        </section>
 
-                {/* Total Course Progress Bar */}
-                <div
-                  className="h-1.5 w-full rounded-full overflow-hidden"
-                  style={{ backgroundColor: 'var(--bg-subcard)' }}
+        {/* 3. Academic Portal Services */}
+        <section aria-label="Academic Portal" className="space-y-2.5">
+          <div className="flex items-center justify-between px-0.5">
+            <h2 className="text-[11.5px] font-sans font-bold uppercase tracking-[0.07em] text-[var(--text-accent-muted)]">
+              Academic Portal
+            </h2>
+          </div>
+
+          <div className="grid grid-cols-2 gap-2.5">
+            {portalGridCards.map((item) => {
+              const Icon = item.icon;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setSubPage({ type: item.id })}
+                  className="min-h-[94px] rounded-[18px] p-3.5 text-left flex flex-col justify-between transition-transform active:scale-[0.98] cursor-pointer"
+                  style={{
+                    backgroundColor: 'var(--bg-card)',
+                    border: '1px solid var(--border-color)',
+                    boxShadow: 'var(--shadow-card)',
+                  }}
                 >
-                  <div
-                    className="h-full rounded-full transition-all duration-300"
-                    style={{
-                      width: `${Math.min(100, totalScore)}%`,
-                      backgroundColor: 'var(--btn-primary-bg)',
-                    }}
-                  />
-                </div>
+                  <div className="flex items-center justify-between gap-2">
+                    <span
+                      className="w-9 h-9 rounded-[11px] flex items-center justify-center shrink-0"
+                      style={{
+                        backgroundColor: item.iconBg,
+                        border: `1px solid ${item.iconBorder}`,
+                      }}
+                    >
+                      <Icon
+                        className="w-[18px] h-[18px]"
+                        style={{ color: item.iconColor }}
+                      />
+                    </span>
 
-                {/* Read-Only Recorded Breakdown Grid */}
-                {!isCollapsed && (
-                  <div
-                    className="pt-2.5 space-y-2.5"
-                    style={{ borderTop: `1px solid ${cardBorder}` }}
-                  >
-                    <div className="grid grid-cols-2 gap-2">
-                      {SCORE_FIELDS.map((field) => {
-                        const val = course.scores[field.key] ?? 0;
-                        const pct = Math.min(100, Math.round((val / field.max) * 100));
-                        return (
-                          <div
-                            key={field.key}
-                            className="rounded-[12px] px-3 py-2 space-y-1.5"
-                            style={{
-                              backgroundColor: 'var(--bg-subcard)',
-                              border: `1px solid ${cardBorder}`,
-                            }}
-                          >
-                            <div className="flex items-center justify-between gap-1">
-                              <span className="text-[10.5px] font-sans font-semibold text-[var(--text-primary)] truncate">
-                                {field.label}
-                              </span>
-                              <span className="text-[9px] font-sans font-bold text-[var(--text-accent-muted)] shrink-0">
-                                {field.source}
-                              </span>
-                            </div>
-
-                            <div className="flex items-baseline justify-between tabular-nums">
-                              <span className="text-[14px] font-sans font-extrabold text-[var(--text-accent)] leading-none">
-                                {val}
-                                <span className="text-[10.5px] font-semibold text-[var(--text-secondary)]">
-                                  {' '}
-                                  / {field.max}
-                                </span>
-                              </span>
-                              <span className="text-[10px] font-sans font-semibold text-[var(--text-secondary)]">
-                                {pct}%
-                              </span>
-                            </div>
-
-                            <div
-                              className="h-1.5 w-full rounded-full overflow-hidden"
-                              style={{
-                                backgroundColor: isDark
-                                  ? 'rgba(255, 255, 255, 0.08)'
-                                  : 'rgba(29, 30, 68, 0.09)',
-                              }}
-                            >
-                              <div
-                                className="h-full rounded-full"
-                                style={{
-                                  width: `${pct}%`,
-                                  backgroundColor: 'var(--text-accent)',
-                                }}
-                              />
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-
-                    {(course.scores.bonus ?? 0) > 0 && (
-                      <div
-                        className="rounded-[12px] px-3 py-2 flex items-center justify-between gap-2"
-                        style={{
-                          backgroundColor: 'var(--status-bg)',
-                          border: '1px solid var(--status-border)',
-                        }}
-                      >
-                        <span className="text-[11.5px] font-sans font-bold text-[var(--status-text)]">
-                          Section Bonus
-                        </span>
-                        <span className="text-[13px] font-sans font-extrabold text-[var(--status-text)] tabular-nums">
-                          +{course.scores.bonus} pts
-                        </span>
-                      </div>
+                    {item.locked ? (
+                      <Lock
+                        className="w-4 h-4 shrink-0"
+                        style={{ color: redLockColor }}
+                      />
+                    ) : (
+                      <ChevronRight className="w-4 h-4 text-[var(--text-secondary)] shrink-0" />
                     )}
                   </div>
-                )}
-              </div>
-            );
-          })}
-        </div>
+
+                  <p className="text-[13.5px] font-sans font-bold text-[var(--text-primary)] leading-snug mt-3">
+                    {item.title}
+                  </p>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Submit Appeal Row */}
+          <button
+            type="button"
+            onClick={() => setSubPage({ type: 'appeal' })}
+            className="w-full min-h-[58px] rounded-[18px] px-4 py-3 flex items-center justify-between gap-3 text-left transition-transform active:scale-[0.99] cursor-pointer"
+            style={{
+              backgroundColor: 'var(--bg-card)',
+              border: '1px solid var(--border-color)',
+              boxShadow: 'var(--shadow-card)',
+            }}
+          >
+            <div className="flex items-center gap-3 min-w-0">
+              <span
+                className="w-9 h-9 rounded-[11px] flex items-center justify-center shrink-0"
+                style={{
+                  backgroundColor: isDark
+                    ? 'rgba(239, 68, 68, 0.14)'
+                    : 'rgba(220, 38, 38, 0.10)',
+                  border: isDark
+                    ? '1px solid rgba(248, 113, 113, 0.28)'
+                    : '1px solid rgba(220, 38, 38, 0.22)',
+                }}
+              >
+                <Lock
+                  className="w-[17px] h-[17px]"
+                  style={{ color: redLockColor }}
+                />
+              </span>
+              <span className="text-[13.5px] font-sans font-bold text-[var(--text-primary)] truncate">
+                Submit Appeal
+              </span>
+            </div>
+
+            <span
+              className="text-[11px] font-sans font-bold uppercase tracking-[0.04em] shrink-0"
+              style={{ color: redLockColor }}
+            >
+              Closed
+            </span>
+          </button>
+        </section>
       </div>
     </div>
   );

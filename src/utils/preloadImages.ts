@@ -1,4 +1,6 @@
 import uecDomeClean from '../assets/images/uec_dome_clean_1794724375967.jpg';
+import libraryHeroImg from '../assets/images/uec_library_hero_1797693955433.jpg';
+import libraryFullBg from '../assets/images/library_full_bg_1797694390217.jpg';
 
 // Only the two images actually visible on Splash & Login
 const CRITICAL_IMAGES = [
@@ -10,6 +12,8 @@ const CRITICAL_IMAGES = [
 const SECONDARY_IMAGES = [
   '/assets/aistudio/hero-2_2b4723cb.webp',
   '/assets/aistudio/IMG_357a61b9-4c94-46a2-a998-b9a5eb030ccb_41aee01e.png',
+  libraryHeroImg,
+  libraryFullBg,
   '/assets/images/campus_concert.jpg',
   '/assets/aistudio/1796052416120_f832bb34.jpg',
   '/assets/aistudio/1796060283708_c8c55c50.jpg',

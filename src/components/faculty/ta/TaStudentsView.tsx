@@ -41,6 +41,10 @@ import {
 } from '../../../data/facultyGroupsData';
 import type { FacultyMemberProfile } from '../../../data/facultyPortalData';
 import {
+  classifySafeAttachment,
+  isSafeBlobUrl,
+} from '../../../utils/safeValidation';
+import {
   CourseScoreBreakdown,
   GRADE_POINTS,
   GpaCourseRow,
@@ -644,10 +648,7 @@ export const TaStudentsView = memo(function TaStudentsView({
 
     const handlePickExcuseFiles = (files: FileList) => {
       const added: ExcuseAttachment[] = Array.from(files).map((file, idx) => {
-        const lower = file.name.toLowerCase();
-        const isImage =
-          file.type.startsWith('image/') || /\.(png|jpe?g|webp|gif|heic)$/i.test(lower);
-        const isPdf = file.type === 'application/pdf' || lower.endsWith('.pdf');
+        const { isImage, isPdf } = classifySafeAttachment(file);
         return {
           id: `exc-file-${Date.now()}-${idx}`,
           name: file.name,
@@ -1391,17 +1392,15 @@ export const TaStudentsView = memo(function TaStudentsView({
                       const files = e.target.files;
                       if (files && files.length > 0) {
                         const added: OutlookAttachment[] = Array.from(files).map((file, idx) => {
-                          const lower = file.name.toLowerCase();
+                          const { isImage, isPdf } = classifySafeAttachment(file);
                           return {
                             id: `stu-msg-att-${Date.now()}-${idx}`,
                             name: file.name,
                             size: formatFileSize(file.size),
                             mimeType: file.type || undefined,
                             objectUrl: URL.createObjectURL(file),
-                            isImage:
-                              file.type.startsWith('image/') ||
-                              /\.(png|jpe?g|webp|gif|heic|svg)$/i.test(lower),
-                            isPdf: file.type === 'application/pdf' || lower.endsWith('.pdf'),
+                            isImage,
+                            isPdf,
                           };
                         });
                         setMsgAttachments((prev) => [...prev, ...added]);
@@ -2229,7 +2228,7 @@ export const TaStudentsView = memo(function TaStudentsView({
             role="dialog"
             aria-modal="true"
             aria-label={previewFile.fileName}
-            className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/70 backdrop-blur-sm p-3"
+            className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/76 p-3"
             onClick={() => setPreviewFile(null)}
           >
             <div
@@ -2264,16 +2263,19 @@ export const TaStudentsView = memo(function TaStudentsView({
               </div>
 
               <div className="p-4 overflow-y-auto space-y-3">
-                {previewFile.objectUrl && previewFile.isImage ? (
+                {isSafeBlobUrl(previewFile.objectUrl) && previewFile.isImage ? (
                   <img
                     src={previewFile.objectUrl}
                     alt={previewFile.fileName}
+                    referrerPolicy="no-referrer"
                     className="w-full max-h-[52dvh] object-contain rounded-[12px] bg-black/20 border border-[var(--border-color)]"
                   />
-                ) : previewFile.objectUrl && previewFile.isPdf ? (
+                ) : isSafeBlobUrl(previewFile.objectUrl) && previewFile.isPdf ? (
                   <iframe
                     src={previewFile.objectUrl}
                     title={previewFile.fileName}
+                    sandbox="allow-downloads"
+                    referrerPolicy="no-referrer"
                     className="w-full h-[52dvh] rounded-[12px] bg-white border border-[var(--border-color)]"
                   />
                 ) : (

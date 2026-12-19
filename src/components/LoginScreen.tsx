@@ -163,30 +163,22 @@ export function LoginScreen({
         className="absolute inset-x-0 top-[138px] flex justify-center pointer-events-none"
         style={{
           maskImage:
-            'radial-gradient(ellipse 72% 66% at 50% 48%, rgba(0,0,0,1) 28%, rgba(0,0,0,0.68) 54%, rgba(0,0,0,0) 86%)',
+            'radial-gradient(ellipse 68% 60% at 50% 46%, rgba(0,0,0,1) 24%, rgba(0,0,0,0.62) 52%, rgba(0,0,0,0) 82%)',
           WebkitMaskImage:
-            'radial-gradient(ellipse 72% 66% at 50% 48%, rgba(0,0,0,1) 28%, rgba(0,0,0,0.68) 54%, rgba(0,0,0,0) 86%)',
+            'radial-gradient(ellipse 68% 60% at 50% 46%, rgba(0,0,0,1) 24%, rgba(0,0,0,0.62) 52%, rgba(0,0,0,0) 82%)',
         }}
         aria-hidden="true"
       >
-        <div
-          style={{
-            maskImage:
-              'linear-gradient(to bottom, rgba(0,0,0,0) 0%, rgba(0,0,0,0.92) 14%, rgba(0,0,0,1) 52%, rgba(0,0,0,0) 86%)',
-            WebkitMaskImage:
-              'linear-gradient(to bottom, rgba(0,0,0,0) 0%, rgba(0,0,0,0.92) 14%, rgba(0,0,0,1) 52%, rgba(0,0,0,0) 86%)',
-          }}
-        >
-          <img
-            src={uecDomeClean}
-            alt=""
-            loading="eager"
-            decoding="async"
-            fetchPriority="high"
-            referrerPolicy="no-referrer"
-            className="w-[460px] max-w-none h-[460px] object-contain opacity-[0.62] brightness-[0.76] contrast-[1.36] saturate-[0.9] mix-blend-lighten"
-          />
-        </div>
+        <img
+          src={uecDomeClean}
+          alt=""
+          loading="eager"
+          decoding="async"
+          draggable={false}
+          fetchPriority="high"
+          referrerPolicy="no-referrer"
+          className="w-[460px] max-w-none h-[460px] object-contain opacity-[0.62] brightness-[0.76] contrast-[1.36] saturate-[0.9] mix-blend-lighten"
+        />
       </div>
 
       {/* Main Content Container */}
@@ -212,11 +204,10 @@ export function LoginScreen({
             <div
               className="w-full rounded-[10px] overflow-hidden transition-all duration-200"
               style={{
-                backgroundColor: 'rgba(255, 255, 255, 0.08)',
+                backgroundColor: 'rgba(18, 22, 66, 0.72)',
                 border: roleMenuOpen
                   ? '1px solid rgba(250, 238, 190, 0.45)'
                   : '1px solid rgba(255, 255, 255, 0.28)',
-                backdropFilter: 'blur(6px)',
               }}
             >
               <button
@@ -329,11 +320,10 @@ export function LoginScreen({
               <div
                 className="w-full rounded-[10px] overflow-hidden transition-all duration-200"
                 style={{
-                  backgroundColor: 'rgba(255, 255, 255, 0.08)',
+                  backgroundColor: 'rgba(18, 22, 66, 0.72)',
                   border: facultyMenuOpen
                     ? '1px solid rgba(250, 238, 190, 0.48)'
                     : '1px solid rgba(255, 255, 255, 0.28)',
-                  backdropFilter: 'blur(6px)',
                 }}
               >
                 <button
@@ -438,9 +428,8 @@ export function LoginScreen({
           <div
             className="w-full h-[48px] rounded-[10px] px-4 flex items-center gap-3 focus-within:ring-2 focus-within:ring-[#DFD0B8]"
             style={{
-              backgroundColor: 'rgba(255, 255, 255, 0.08)',
+              backgroundColor: 'rgba(18, 22, 66, 0.72)',
               border: '1px solid rgba(255, 255, 255, 0.28)',
-              backdropFilter: 'blur(5px)',
             }}
           >
             <svg
@@ -485,9 +474,8 @@ export function LoginScreen({
           <div
             className="w-full h-[48px] rounded-[10px] pl-4 pr-1.5 flex items-center gap-3 focus-within:ring-2 focus-within:ring-[#DFD0B8]"
             style={{
-              backgroundColor: 'rgba(255, 255, 255, 0.08)',
+              backgroundColor: 'rgba(18, 22, 66, 0.72)',
               border: '1px solid rgba(255, 255, 255, 0.28)',
-              backdropFilter: 'blur(5px)',
             }}
           >
             <Lock className="w-[17px] h-[17px] text-white/85 shrink-0" strokeWidth={1.65} />

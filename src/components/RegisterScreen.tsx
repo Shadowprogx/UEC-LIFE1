@@ -204,11 +204,10 @@ export function RegisterScreen({
             <div
               className="w-full rounded-[10px] overflow-hidden transition-all duration-200"
               style={{
-                backgroundColor: 'rgba(255, 255, 255, 0.08)',
+                backgroundColor: 'rgba(18, 22, 66, 0.72)',
                 border: roleMenuOpen
                   ? '1px solid rgba(250, 238, 190, 0.48)'
                   : '1px solid rgba(255, 255, 255, 0.24)',
-                backdropFilter: 'blur(6px)',
               }}
             >
               <button
@@ -308,9 +307,8 @@ export function RegisterScreen({
           <div
             className="w-full h-[48px] rounded-[10px] px-4 flex items-center gap-3.5 focus-within:ring-2 focus-within:ring-[#DFD0B8]"
             style={{
-              backgroundColor: 'rgba(255, 255, 255, 0.08)',
+              backgroundColor: 'rgba(18, 22, 66, 0.72)',
               border: fieldBorder('fullName'),
-              backdropFilter: 'blur(5px)',
             }}
           >
             <User className="w-[18px] h-[18px] text-[#FAEEBE]/85 shrink-0" strokeWidth={1.65} />
@@ -333,9 +331,8 @@ export function RegisterScreen({
           <div
             className="w-full h-[48px] rounded-[10px] px-4 flex items-center gap-3.5 focus-within:ring-2 focus-within:ring-[#DFD0B8]"
             style={{
-              backgroundColor: 'rgba(255, 255, 255, 0.08)',
+              backgroundColor: 'rgba(18, 22, 66, 0.72)',
               border: fieldBorder('universityId'),
-              backdropFilter: 'blur(5px)',
             }}
           >
             <svg
@@ -405,9 +402,8 @@ export function RegisterScreen({
           <div
             className="w-full h-[48px] rounded-[10px] px-4 flex items-center gap-3.5 focus-within:ring-2 focus-within:ring-[#DFD0B8]"
             style={{
-              backgroundColor: 'rgba(255, 255, 255, 0.08)',
+              backgroundColor: 'rgba(18, 22, 66, 0.72)',
               border: fieldBorder('email'),
-              backdropFilter: 'blur(5px)',
             }}
           >
             <Mail className="w-[18px] h-[18px] text-[#FAEEBE]/85 shrink-0" strokeWidth={1.65} />
@@ -431,11 +427,10 @@ export function RegisterScreen({
             <div
               className="w-full rounded-[10px] overflow-hidden transition-all duration-200"
               style={{
-                backgroundColor: 'rgba(255, 255, 255, 0.08)',
+                backgroundColor: 'rgba(18, 22, 66, 0.72)',
                 border: facultyMenuOpen
                   ? '1px solid rgba(250, 238, 190, 0.48)'
                   : fieldBorder('faculty'),
-                backdropFilter: 'blur(6px)',
               }}
             >
               <button
@@ -520,9 +515,8 @@ export function RegisterScreen({
           <div
             className="w-full h-[48px] rounded-[10px] pl-4 pr-1.5 flex items-center gap-3.5 focus-within:ring-2 focus-within:ring-[#DFD0B8]"
             style={{
-              backgroundColor: 'rgba(255, 255, 255, 0.08)',
+              backgroundColor: 'rgba(18, 22, 66, 0.72)',
               border: fieldBorder('password'),
-              backdropFilter: 'blur(5px)',
             }}
           >
             <Lock className="w-[18px] h-[18px] text-[#FAEEBE]/85 shrink-0" strokeWidth={1.65} />
@@ -557,9 +551,8 @@ export function RegisterScreen({
           <div
             className="w-full h-[48px] rounded-[10px] px-4 flex items-center gap-3.5 focus-within:ring-2 focus-within:ring-[#DFD0B8]"
             style={{
-              backgroundColor: 'rgba(255, 255, 255, 0.08)',
+              backgroundColor: 'rgba(18, 22, 66, 0.72)',
               border: fieldBorder('confirmPassword'),
-              backdropFilter: 'blur(5px)',
             }}
           >
             <Lock className="w-[18px] h-[18px] text-[#FAEEBE]/85 shrink-0" strokeWidth={1.65} />

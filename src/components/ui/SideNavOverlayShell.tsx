@@ -46,7 +46,7 @@ export function SideNavOverlayShell({
               exit={{ opacity: 0 }}
               transition={{ duration: 0.2 }}
               onClick={onClose}
-              className="absolute inset-0 bg-[#0B0F26]/55 backdrop-blur-[3px] cursor-pointer"
+              className="absolute inset-0 bg-[#0B0F26]/70 cursor-pointer"
               aria-hidden="true"
             />
 

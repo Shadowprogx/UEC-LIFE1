@@ -21,6 +21,10 @@ import {
 import { DEFAULT_AVATAR_URL, StudentProfile } from '../types/student';
 import { AppSelect } from './ui/AppSelect';
 import { lazyWithRetry } from '../utils/lazyRetry';
+import {
+  isAllowedRasterImageFile,
+  sanitizePhoneNumber,
+} from '../utils/safeValidation';
 
 export type { StudentProfile };
 export { DEFAULT_AVATAR_URL };
@@ -55,15 +59,16 @@ export function ProfileView({
   const handlePhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    if (!file.type.startsWith('image/')) {
-      setPhotoError('Please choose a valid image file (JPG, PNG, or WebP).');
+    const validation = isAllowedRasterImageFile(file);
+    if (!validation.ok) {
+      setPhotoError(validation.reason);
       e.target.value = '';
       return;
     }
 
     const reader = new FileReader();
     reader.onload = () => {
-      if (typeof reader.result === 'string') {
+      if (typeof reader.result === 'string' && reader.result.startsWith('data:image/')) {
         setPendingPhotoSrc(reader.result);
         setPhotoError(null);
       }
@@ -90,7 +95,7 @@ export function ProfileView({
 
   const handleSaveDetails = (e: React.FormEvent) => {
     e.preventDefault();
-    const cleanedPhone = phone.trim() || '+20 100 458 2910';
+    const cleanedPhone = sanitizePhoneNumber(phone) || '+20 100 458 2910';
     setPhone(cleanedPhone);
     onUpdateProfile({
       phone: cleanedPhone,

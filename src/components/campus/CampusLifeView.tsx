@@ -199,7 +199,7 @@ export function CampusLifeView({ onBack }: CampusLifeViewProps) {
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
             transition={{ duration: 0.16 }}
-            className="fixed inset-0 z-[70] bg-black/65 backdrop-blur-sm flex items-end justify-center"
+            className="fixed inset-0 z-[70] bg-black/72 flex items-end justify-center"
             onClick={() => setActiveEvent(null)}
           >
             <motion.div

@@ -43,7 +43,11 @@ import {
 } from '../../data/facultyGroupsData';
 import type { FacultyMemberProfile } from '../../data/facultyPortalData';
 import { useDebouncedValue } from '../../hooks/useDebouncedValue';
-import { clampScore } from '../../utils/safeValidation';
+import {
+  clampScore,
+  classifySafeAttachment,
+  isSafeBlobUrl,
+} from '../../utils/safeValidation';
 import { FacultyScheduleView } from './FacultyScheduleView';
 
 type AttendanceMark = 'present' | 'late' | 'absent';
@@ -464,7 +468,7 @@ export const FacultyCourseSessionsView = memo(function FacultyCourseSessionsView
         const kb = Math.max(1, Math.round(file.size / 1024));
         const sizeLabel = kb >= 1024 ? `${(kb / 1024).toFixed(1)} MB` : `${kb} KB`;
         const objectUrl = URL.createObjectURL(file);
-        const isPdf = file.type === 'application/pdf' || file.name.toLowerCase().endsWith('.pdf');
+        const { isPdf } = classifySafeAttachment(file);
         const id = `sec-pdf-${baseTime}-${idx}`;
 
         const sessionWord = member.role === 'Doctor' ? 'Lecture' : 'Section';
@@ -1614,7 +1618,7 @@ export const FacultyCourseSessionsView = memo(function FacultyCourseSessionsView
             role="dialog"
             aria-modal="true"
             aria-label={previewPdf.fileName}
-            className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/70 backdrop-blur-sm p-3"
+            className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/76 p-3"
             onClick={() => setPreviewPdf(null)}
           >
             <div
@@ -1649,10 +1653,12 @@ export const FacultyCourseSessionsView = memo(function FacultyCourseSessionsView
               </div>
 
               <div className="p-4 overflow-y-auto space-y-3">
-                {previewPdf.objectUrl && previewPdf.isPdf ? (
+                {isSafeBlobUrl(previewPdf.objectUrl) && previewPdf.isPdf ? (
                   <iframe
                     src={previewPdf.objectUrl}
                     title={previewPdf.fileName}
+                    sandbox="allow-downloads"
+                    referrerPolicy="no-referrer"
                     className="w-full h-[52dvh] rounded-[12px] bg-white border border-[var(--border-color)]"
                   />
                 ) : (

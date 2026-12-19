@@ -16,7 +16,10 @@ import {
 } from '../../data/facultyGroupsData';
 import type { FacultyMemberProfile } from '../../data/facultyPortalData';
 import { AppSelect } from '../ui/AppSelect';
-import { sanitizePlainText } from '../../utils/safeValidation';
+import {
+  classifySafeAttachment,
+  sanitizePlainText,
+} from '../../utils/safeValidation';
 
 interface FacultyMessagesViewProps {
   member: FacultyMemberProfile;
@@ -100,10 +103,7 @@ export const FacultyMessagesView = memo(function FacultyMessagesView({
   const handlePickFiles = (files: FileList | null) => {
     if (!files || files.length === 0) return;
     const added: OutlookAttachment[] = Array.from(files).map((file, idx) => {
-      const lower = file.name.toLowerCase();
-      const isImage =
-        file.type.startsWith('image/') || /\.(png|jpe?g|webp|gif|heic|svg)$/i.test(lower);
-      const isPdf = file.type === 'application/pdf' || lower.endsWith('.pdf');
+      const { isImage, isPdf } = classifySafeAttachment(file);
       return {
         id: `att-${Date.now()}-${idx}`,
         name: file.name,

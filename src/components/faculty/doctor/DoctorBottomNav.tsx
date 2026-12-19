@@ -50,9 +50,9 @@ export const DoctorBottomNav = memo(function DoctorBottomNav({
     <div className="fixed bottom-[calc(env(safe-area-inset-bottom)+10px)] left-1/2 -translate-x-1/2 w-full max-w-[430px] px-4 z-40 pointer-events-none">
       <nav
         aria-label="Doctor navigation"
-        className="pointer-events-auto rounded-full p-1.5 backdrop-blur-xl"
+        className="pointer-events-auto rounded-full p-1.5"
         style={{
-          backgroundColor: 'var(--ta-nav-bg)',
+          backgroundColor: 'var(--bg-card-solid)',
           border: '1px solid var(--ta-nav-border)',
           boxShadow: 'var(--nav-shadow), inset 0 1px 0 rgba(229, 193, 108, 0.16)',
         }}

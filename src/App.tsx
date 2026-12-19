@@ -593,7 +593,7 @@ export default function App() {
     <ThemeProvider>
       <div className="min-h-screen min-h-dvh w-full bg-[#0B0F1E] flex justify-center">
         <div
-          className="w-full max-w-[430px] min-h-screen min-h-dvh relative shadow-[0_0_50px_rgba(0,0,0,0.55)] overflow-x-hidden"
+          className="w-full max-w-[430px] min-h-screen min-h-dvh relative shadow-[0_0_50px_rgba(0,0,0,0.55)] overflow-x-clip"
           style={{
             backgroundColor:
               screen === 'home' || screen === 'faculty'

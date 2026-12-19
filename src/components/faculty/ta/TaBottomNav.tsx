@@ -69,9 +69,9 @@ export const TaBottomNav = memo(function TaBottomNav({
   return (
     <nav
       aria-label="Faculty navigation"
-      className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] z-40 px-4 pt-1.5 pb-[calc(env(safe-area-inset-bottom)+8px)] backdrop-blur-md"
+      className="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[430px] z-40 px-4 pt-1.5 pb-[calc(env(safe-area-inset-bottom)+8px)]"
       style={{
-        backgroundColor: 'var(--ta-nav-bg)',
+        backgroundColor: 'var(--bg-card-solid)',
         borderTop: '1px solid var(--ta-nav-border)',
         boxShadow: 'var(--nav-shadow)',
       }}

@@ -611,7 +611,7 @@ export function CafeteriaView({
           role="dialog"
           aria-modal="true"
           aria-label="Order Checkout"
-          className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-end justify-center"
+          className="fixed inset-0 z-50 bg-black/70 flex items-end justify-center"
           onClick={() => setShowCheckout(false)}
         >
           <div
