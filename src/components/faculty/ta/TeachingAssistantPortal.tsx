@@ -414,8 +414,8 @@ export function TeachingAssistantPortal({
       data-ta-accent={!isDoctor ? accentColor : undefined}
       className={
         activeTab === 'home'
-          ? `${isDoctor ? 'doctor-portal-theme' : 'ta-portal-theme'} h-screen h-dvh w-full flex flex-col overflow-hidden`
-          : `${isDoctor ? 'doctor-portal-theme' : 'ta-portal-theme'} min-h-screen min-h-dvh w-full flex flex-col overflow-x-clip pb-28`
+          ? `${isDoctor ? 'doctor-portal-theme' : 'ta-portal-theme'} uec-dvh-full w-full flex flex-col overflow-hidden`
+          : `${isDoctor ? 'doctor-portal-theme' : 'ta-portal-theme'} uec-dvh-min w-full flex flex-col overflow-x-clip pb-28`
       }
       style={{
         background: 'var(--bg-primary)',

@@ -45,7 +45,7 @@ export function SplashScreen({ onComplete }: SplashScreenProps) {
         if (e.key === 'Enter' || e.key === ' ') onComplete();
       }}
       aria-label="Loading UEC Life, tap anywhere to continue"
-      className="relative flex flex-col justify-between w-full min-h-screen min-h-dvh overflow-hidden cursor-pointer select-none focus:outline-none"
+      className="relative flex flex-col justify-between w-full uec-dvh-full overflow-hidden cursor-pointer select-none focus:outline-none"
       style={{
         background:
           'linear-gradient(155deg, #101E52 0%, #17225A 28%, #221E60 56%, #331B66 78%, #4A1C70 100%)',

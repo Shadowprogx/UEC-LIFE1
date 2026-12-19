@@ -386,7 +386,7 @@ export function HomeScreen({
   return (
     <div
       className={`relative flex flex-col w-full ${
-        activeView === 'home' ? 'h-screen h-dvh overflow-hidden' : 'min-h-screen min-h-dvh'
+        activeView === 'home' ? 'uec-dvh-full overflow-hidden' : 'uec-dvh-min'
       } select-none`}
       style={{
         background: 'var(--bg-primary)',

@@ -90,11 +90,11 @@ export default defineConfig(() => {
             },
             {
               urlPattern: /\/assets\/.*\.(?:png|jpg|jpeg|webp|svg)$/i,
-              handler: 'StaleWhileRevalidate',
+              handler: 'CacheFirst',
               options: {
                 cacheName: 'uec-static-media',
                 expiration: {
-                  maxEntries: 60,
+                  maxEntries: 80,
                   maxAgeSeconds: 60 * 60 * 24 * 30,
                 },
                 cacheableResponse: {

@@ -31,7 +31,7 @@ export const HomeHeader = memo(function HomeHeader({
 }: HomeHeaderProps) {
   return (
     <header
-      className="relative flex flex-col h-[clamp(198px,28dvh,242px)] w-full text-white shrink-0 overflow-hidden"
+      className="relative flex flex-col h-[clamp(166px,26dvh,232px)] w-full text-white shrink-0 overflow-hidden"
       style={{
         background: isDark
           ? 'linear-gradient(180deg, rgba(11, 16, 52, 0.96) 0%, rgba(18, 23, 66, 0.80) 62%, rgba(13, 18, 56, 0) 100%)'
@@ -44,6 +44,7 @@ export const HomeHeader = memo(function HomeHeader({
           src="/assets/aistudio/hero-2_2b4723cb.webp"
           alt="University of East Capital campus building"
           loading="eager"
+          fetchPriority="high"
           decoding="async"
           draggable={false}
           referrerPolicy="no-referrer"
@@ -163,10 +164,10 @@ export const HomeHeader = memo(function HomeHeader({
       </div>
 
       {/* Hero Headline + College Logo & Faculty Lockup */}
-      <div className="relative z-20 flex items-end justify-between gap-2 flex-1 px-4 pb-3">
+      <div className="relative z-20 flex items-end justify-between gap-2 flex-1 px-4 pb-2.5">
         <div className="flex flex-col justify-center max-w-[185px]">
           <h1
-            className="font-serif font-extrabold text-[clamp(20px,3dvh,25px)] leading-[1.06] tracking-[-0.01em]"
+            className="font-serif font-extrabold text-[clamp(19px,2.85dvh,25px)] leading-[1.06] tracking-[-0.01em]"
             style={{
               color: isDark ? '#F5E2AC' : '#F3E3C3',
               textShadow: '0 2px 8px rgba(0, 0, 0, 0.65)',

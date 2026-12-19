@@ -47,6 +47,8 @@ function LibraryAmbientBackdrop({ isDark }: { isDark: boolean }) {
         <img
           src={libraryFullBg}
           alt=""
+          loading="eager"
+          fetchPriority="high"
           draggable={false}
           decoding="async"
           referrerPolicy="no-referrer"
@@ -1130,6 +1132,9 @@ export function LibraryView({
             src={libraryHeroImg}
             alt=""
             aria-hidden="true"
+            loading="eager"
+            fetchPriority="high"
+            decoding="async"
             referrerPolicy="no-referrer"
             className="absolute inset-0 w-full h-full object-cover object-center pointer-events-none"
           />

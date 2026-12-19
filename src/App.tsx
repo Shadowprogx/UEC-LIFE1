@@ -75,16 +75,17 @@ export default function App() {
     useState<RegisteredAccount | null>(null);
 
   useEffect(() => {
-    void preloadCriticalImages();
+    void preloadCriticalImages().then(() => {
+      preloadSecondaryImages();
+    });
 
-    // Warm Student, Doctor, and TA chunks + secondary media during idle time
+    // Warm Student, Doctor, and TA chunks immediately during Splash/Login
     return scheduleIdleTask(
       () => {
         prefetchSafely(loadHomeScreen);
         prefetchSafely(loadTeachingAssistantPortal);
-        preloadSecondaryImages();
       },
-      { timeout: 1200, fallbackDelay: 400 }
+      { timeout: 600, fallbackDelay: 180 }
     );
   }, []);
 
@@ -591,9 +592,9 @@ export default function App() {
 
   return (
     <ThemeProvider>
-      <div className="min-h-screen min-h-dvh w-full bg-[#0B0F1E] flex justify-center">
+      <div className="uec-dvh-min w-full bg-[#0B0F1E] flex justify-center">
         <div
-          className="w-full max-w-[430px] min-h-screen min-h-dvh relative shadow-[0_0_50px_rgba(0,0,0,0.55)] overflow-x-clip"
+          className="w-full max-w-[430px] uec-dvh-min relative shadow-[0_0_50px_rgba(0,0,0,0.55)] overflow-x-clip"
           style={{
             backgroundColor:
               screen === 'home' || screen === 'faculty'
@@ -604,7 +605,7 @@ export default function App() {
           <OfflineBanner />
           {screen === 'splash' && <SplashScreen onComplete={handleSplashComplete} />}
           {screen === 'login' && (
-            <div className="uec-page-soft w-full min-h-screen min-h-dvh">
+            <div className="uec-page-soft w-full uec-dvh-min">
               <LoginScreen
                 registeredAccounts={registeredAccounts}
                 onLogin={handleLogin}
@@ -613,7 +614,7 @@ export default function App() {
             </div>
           )}
           {screen === 'register' && (
-            <div className="uec-page-forward w-full min-h-screen min-h-dvh">
+            <div className="uec-page-forward w-full uec-dvh-min">
               <RegisterScreen
                 existingAccounts={registeredAccounts}
                 onRegister={handleRegisterAccount}
@@ -622,7 +623,7 @@ export default function App() {
             </div>
           )}
           {screen === 'home' && (
-            <div className="w-full min-h-screen min-h-dvh">
+            <div className="w-full uec-dvh-min">
               <AppErrorBoundary onReset={handleSignOut}>
                 <Suspense fallback={<PortalSkeleton variant="hero" />}>
                   <HomeScreen
@@ -645,7 +646,7 @@ export default function App() {
             </div>
           )}
           {screen === 'faculty' && activeRole === 'Doctor' && (
-            <div className="w-full min-h-screen min-h-dvh">
+            <div className="w-full uec-dvh-min">
               <AppErrorBoundary onReset={handleSignOut}>
                 <Suspense fallback={<PortalSkeleton variant="hero" />}>
                   <TeachingAssistantPortal
@@ -675,7 +676,7 @@ export default function App() {
             </div>
           )}
           {screen === 'faculty' && activeRole === 'Teaching Assistant' && (
-            <div className="w-full min-h-screen min-h-dvh">
+            <div className="w-full uec-dvh-min">
               <AppErrorBoundary onReset={handleSignOut}>
                 <Suspense fallback={<PortalSkeleton variant="hero" />}>
                   <TeachingAssistantPortal

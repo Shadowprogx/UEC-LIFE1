@@ -366,7 +366,7 @@ export function CafeteriaView({
                       <img
                         src={item.image}
                         alt={item.name}
-                        loading="lazy"
+                        loading="eager"
                         decoding="async"
                         className="w-full h-full object-cover"
                       />

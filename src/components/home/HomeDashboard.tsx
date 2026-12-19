@@ -36,11 +36,11 @@ export const HomeDashboard = memo(function HomeDashboard({
   const campusLifeCardBg = isDark ? '#2B1F56' : '#CFC5DF';
 
   return (
-    <main className="flex-1 min-h-0 px-4 pt-2.5 pb-[84px] flex flex-col justify-between gap-2 uec-gpu-layer">
+    <main className="flex-1 min-h-0 px-4 pt-2 pb-[80px] flex flex-col justify-evenly gap-1.5 uec-gpu-layer">
       {/* 1. NEXT LECTURE Card */}
       <section
         aria-label="Next lecture"
-        className="rounded-[16px] px-3.5 py-2.5 shrink-0 uec-gpu-layer"
+        className="rounded-[16px] px-3.5 py-2 shrink-0 uec-gpu-layer"
         style={{
           background: isDark
             ? 'linear-gradient(135deg, rgba(33, 41, 98, 0.92) 0%, rgba(22, 27, 72, 0.96) 100%)'
@@ -109,16 +109,16 @@ export const HomeDashboard = memo(function HomeDashboard({
             <h2 className="text-[15px] font-sans font-extrabold text-[var(--text-primary)] leading-tight truncate">
               {nextLecture.title}
             </h2>
-            <div className="mt-1 flex items-center gap-1.5 text-[11px] font-sans font-medium text-[var(--text-secondary)]">
+            <div className="mt-1 flex items-center gap-1.5 text-[11px] font-sans font-medium text-[var(--text-secondary)] min-w-0">
               <Clock className="w-[12px] h-[12px] shrink-0" strokeWidth={1.95} />
-              <span className="tabular-nums">
+              <span className="tabular-nums whitespace-nowrap shrink-0">
                 {nextLecture.startTime} – {nextLecture.endTime}
               </span>
-              <span aria-hidden="true" className="mx-0.5">
+              <span aria-hidden="true" className="shrink-0">
                 •
               </span>
               <MapPin className="w-[12px] h-[12px] shrink-0" strokeWidth={1.95} />
-              <span className="truncate">{nextLecture.location}</span>
+              <span className="truncate min-w-0">{nextLecture.location}</span>
             </div>
           </button>
 
@@ -185,7 +185,7 @@ export const HomeDashboard = memo(function HomeDashboard({
         <button
           type="button"
           onClick={() => onNavigate('assignments')}
-          className="h-[clamp(66px,9.2dvh,84px)] rounded-[15px] px-1.5 flex flex-col items-center justify-center gap-1.5 cursor-pointer focus:outline-none uec-gpu-layer"
+          className="h-[clamp(58px,8.6dvh,82px)] rounded-[15px] px-1.5 flex flex-col items-center justify-center gap-1.5 cursor-pointer focus:outline-none uec-gpu-layer"
           style={{
             background: isDark
               ? 'linear-gradient(155deg, rgba(39, 48, 114, 0.90) 0%, rgba(24, 30, 78, 0.95) 100%)'
@@ -247,7 +247,7 @@ export const HomeDashboard = memo(function HomeDashboard({
         <button
           type="button"
           onClick={() => onNavigate('library')}
-          className="h-[clamp(66px,9.2dvh,84px)] rounded-[15px] px-1.5 flex flex-col items-center justify-center gap-1.5 cursor-pointer focus:outline-none uec-gpu-layer"
+          className="h-[clamp(58px,8.6dvh,82px)] rounded-[15px] px-1.5 flex flex-col items-center justify-center gap-1.5 cursor-pointer focus:outline-none uec-gpu-layer"
           style={{
             background: isDark
               ? 'linear-gradient(155deg, rgba(39, 48, 114, 0.90) 0%, rgba(24, 30, 78, 0.95) 100%)'
@@ -273,7 +273,7 @@ export const HomeDashboard = memo(function HomeDashboard({
         <button
           type="button"
           onClick={() => onNavigate('padel')}
-          className="h-[clamp(66px,9.2dvh,84px)] rounded-[15px] px-1.5 flex flex-col items-center justify-center gap-1.5 cursor-pointer focus:outline-none uec-gpu-layer"
+          className="h-[clamp(58px,8.6dvh,82px)] rounded-[15px] px-1.5 flex flex-col items-center justify-center gap-1.5 cursor-pointer focus:outline-none uec-gpu-layer"
           style={{
             background: isDark
               ? 'linear-gradient(155deg, rgba(68, 44, 102, 0.90) 0%, rgba(44, 28, 74, 0.95) 100%)'
@@ -331,7 +331,7 @@ export const HomeDashboard = memo(function HomeDashboard({
         <button
           type="button"
           onClick={() => onNavigate('cafeteria')}
-          className="h-[clamp(66px,9.2dvh,84px)] rounded-[15px] px-1.5 flex flex-col items-center justify-center gap-1.5 cursor-pointer focus:outline-none uec-gpu-layer"
+          className="h-[clamp(58px,8.6dvh,82px)] rounded-[15px] px-1.5 flex flex-col items-center justify-center gap-1.5 cursor-pointer focus:outline-none uec-gpu-layer"
           style={{
             background: isDark
               ? 'linear-gradient(155deg, rgba(68, 44, 102, 0.90) 0%, rgba(44, 28, 74, 0.95) 100%)'
@@ -354,8 +354,8 @@ export const HomeDashboard = memo(function HomeDashboard({
 
       {/* 3. GPA & Grades Section */}
       <section aria-label="GPA and Grades" className="shrink-0">
-        <div className="flex items-center justify-between mb-1.5">
-          <h2 className="font-serif font-extrabold text-[15.5px] text-[var(--text-primary)] leading-tight">
+        <div className="flex items-center justify-between mb-1">
+          <h2 className="font-serif font-extrabold text-[15px] text-[var(--text-primary)] leading-tight">
             GPA &amp; Grades
           </h2>
         </div>
@@ -421,7 +421,7 @@ export const HomeDashboard = memo(function HomeDashboard({
         <button
           type="button"
           onClick={() => onNavigate('campus-life')}
-          className="relative w-full text-left overflow-hidden rounded-[15px] h-[clamp(66px,8.8dvh,82px)] flex items-center cursor-pointer focus:outline-none uec-gpu-layer"
+          className="relative w-full text-left overflow-hidden rounded-[15px] h-[clamp(58px,8.4dvh,80px)] flex items-center cursor-pointer focus:outline-none uec-gpu-layer"
           style={{
             backgroundColor: campusLifeCardBg,
             border: isDark

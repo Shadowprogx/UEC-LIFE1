@@ -153,7 +153,7 @@ export function LoginScreen({
   return (
     <div
       data-no-tactile="true"
-      className="relative flex flex-col justify-between w-full min-h-screen min-h-dvh overflow-hidden select-none"
+      className="relative flex flex-col justify-between w-full uec-dvh-min overflow-hidden select-none"
       style={{
         background: 'linear-gradient(180deg, #0E1B54 0%, #1D1F60 48%, #3B196C 100%)',
       }}

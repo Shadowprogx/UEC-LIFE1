@@ -140,6 +140,7 @@
     padding: 0;
     min-height: 100%;
     overflow-x: clip;
+    overscroll-behavior-y: none;
     hanging-punctuation: first last;
     background-color: var(--bg-primary-solid);
     -webkit-tap-highlight-color: transparent;
@@ -193,6 +194,17 @@
   -webkit-transform: translateZ(0);
   backface-visibility: hidden;
   -webkit-backface-visibility: hidden;
+}
+
+/* Mobile-browser-accurate dynamic viewport height (never overridden by Tailwind 100vh order) */
+.uec-dvh-full {
+  height: 100vh;
+  height: 100dvh;
+}
+
+.uec-dvh-min {
+  min-height: 100vh;
+  min-height: 100dvh;
 }
 
 @keyframes uecPageForward {
